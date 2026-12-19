@@ -9,3 +9,7 @@
 | D5 | 2026-12-19 | Pads are detected by a server scan of HumanoidRootPart positions (edge-triggered on entering), not Touched events or client remotes. | §4, §10 | Pending |
 | D6 | 2026-12-19 | `TycoonHUD` ScreenGui is built by `HudController` at runtime instead of a StarterGui instance, so all UI lives in source. | §10 | Pending |
 | D7 | 2026-12-19 | Phase 1 capsules render only for the plot owner; distance-gated visuals for visitors come in Phase 3/4. | §8 | Pending |
+| D8 | 2026-12-19 | Value amplifier is a scanner gate straddling the belt at local z=+20 (spec gives no anchor); pads stay at (6,22)/(13,22). | §5, §8 | Pending |
+| D9 | 2026-12-19 | Walls: low (4 studs) back/side walls, two glass windows in the back wall, front opening x −22…+26. Entrance arch posts at x=±6 (≈11 stud clear passage) so they clear the owner sign. Lamp posts at x=−25.5 between machine pads and machines. | §5 | Pending |
+| D10 | 2026-12-19 | In Studio / unpublished places persistence uses an isolated in-memory mock with failure injection (ServerStorage attribute `MockDataFail`); live servers use DataStore `BLT_Profiles_v1` with a session lock. | §10 | Pending |
+| D11 | 2026-12-19 | Completion time is shown only when all 15 were bought in one session starting from an empty profile; otherwise it is omitted rather than guessed. | §3 | Pending |

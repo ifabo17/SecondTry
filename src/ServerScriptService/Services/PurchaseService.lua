@@ -85,6 +85,7 @@ function PurchaseService.tryPurchase(player: Player, plot: any, upgradeId: strin
 	S.Production.refresh(player)
 	S.State.feedback(player, { kind = "purchased", upgradeId = upgradeId, name = def.name })
 	if Rules.isComplete(profile.purchases) then
+		pcall(S.Plot.updateCompletion, plot, true)
 		S.State.feedback(player, { kind = "complete" })
 	end
 	S.State.markDirty(player)

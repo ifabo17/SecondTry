@@ -57,6 +57,8 @@ local function formatCash(n: number): string
 	return "$" .. out:gsub("^,", "")
 end
 PlotBuilder.formatCash = formatCash
+PlotBuilder.part = part
+PlotBuilder.billboard = billboard
 
 local function makePad(cf: CFrame, size: Vector3, color: Color3, text: string, parent: Instance, name: string): (BasePart, TextLabel)
 	local pad = part({ Name = name, Size = size, CFrame = cf, Color = color, Material = Enum.Material.Neon, CanCollide = false, CanQuery = false, CanTouch = false })

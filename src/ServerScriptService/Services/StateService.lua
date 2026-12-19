@@ -16,7 +16,7 @@ local lastRequest: { [Player]: number } = {}
 function StateService.snapshot(player: Player)
 	local profile = S.PlayerData.get(player)
 	if not profile then
-		return { loaded = false }
+		return { loaded = false, loadFailed = S.PlayerData.didLoadFail(player) }
 	end
 	local purchased = {}
 	for _, u in Upgrades.list do

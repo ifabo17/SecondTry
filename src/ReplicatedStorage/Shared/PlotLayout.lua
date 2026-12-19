@@ -33,4 +33,8 @@ return table.freeze({
 	claimPadSize = Vector3.new(6, 0.4, 4),
 	entrance = Vector2.new(0, 32),
 	ownerSign = Vector2.new(-14, 31),
+	chambers = table.freeze({ toastobot = Vector2.new(23, -18), melongator = Vector2.new(23, -5), fridgeshark = Vector2.new(23, 8) }),
+	chamberSize = Vector3.new(8, 9, 8),
+	amplifierZ = 20, -- scanner gate straddling the belt (decision D8)
+	desk = Vector2.new(27, 25),
 })

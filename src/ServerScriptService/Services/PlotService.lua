@@ -11,6 +11,7 @@ local Rules = require(Shared.EconomyRules)
 local Layout = require(Shared.PlotLayout)
 local Theme = require(Shared.ThemeConfig)
 local PlotBuilder = require(ServerStorage.Templates.PlotBuilder)
+local BuildingKit = require(ServerStorage.Templates.BuildingKit)
 
 local PlotService = {}
 local S: any
@@ -36,8 +37,45 @@ function PlotService.applyUpgrade(plot, upgradeId: string, _animate: boolean)
 			PlotBuilder.buildMachine(plot, def.target)
 		end
 		PlotBuilder.setConveyorActive(plot, true)
+	elseif def.effect == "multiplier" and def.value then
+		local level = if def.value >= 1.5 then 2 else 1
+		local existing = plot.purchasedFolder:FindFirstChild("Amplifier")
+		if not existing or (existing:GetAttribute("Level") or 0) < level then
+			BuildingKit.amplifier(plot, level)
+		end
+	elseif def.effect == "chamber" and def.target then
+		BuildingKit.chamber(plot, def.target)
+	elseif def.effect == "decor" and def.target then
+		local builder = (BuildingKit :: any)[def.target]
+		if builder then
+			builder(plot)
+		else
+			warn("[Plot] no builder for " .. def.target)
+		end
 	end
-	-- multiplier / decor / chamber visuals arrive in Phase 2.
+end
+
+local function formatDuration(seconds: number): string
+	return ("Completed in %d:%02d"):format(seconds // 60, seconds % 60)
+end
+
+-- Owner sign + completion sign. `celebrate` only on the purchase that completes the lab, so the
+-- celebration happens exactly once; a returning completed player just sees the finished state.
+function PlotService.updateCompletion(plot, celebrate: boolean)
+	local owner = plot.owner
+	local profile = owner and S.PlayerData.get(owner)
+	if not owner or not profile then
+		return
+	end
+	local complete = Rules.isComplete(profile.purchases)
+	plot.signLabel.Text = owner.DisplayName .. "'s Research Lab" .. (if complete then "  15/15" else "")
+	if complete then
+		-- Time is shown only when the whole lab was built in this session from an empty profile.
+		local timeText = if plot.startedFresh then formatDuration(math.floor(os.clock() - plot.claimedAt)) else nil
+		if celebrate or not plot.purchasedFolder:FindFirstChild("CompletionSign") then
+			BuildingKit.completion(plot, timeText, celebrate)
+		end
+	end
 end
 
 function PlotService.refreshPads(plot)
@@ -86,12 +124,15 @@ function PlotService.claim(player: Player, plot): boolean
 	plot.claimPad.Parent = nil
 	plot.cashPad.Parent = plot.padFolder
 	plot.signLabel.Text = player.DisplayName .. "'s Research Lab"
+	plot.claimedAt = os.clock()
+	plot.startedFresh = next(profile.purchases) == nil
 	for _, u in Upgrades.list do -- rebuild saved progress
 		if profile.purchases[u.id] then
 			PlotService.applyUpgrade(plot, u.id, false)
 		end
 	end
 	PlotService.refreshPads(plot)
+	PlotService.updateCompletion(plot, false)
 	S.Production.refresh(player)
 	S.State.feedback(player, { kind = "claimed", plotName = plot.name })
 	S.State.markDirty(player)

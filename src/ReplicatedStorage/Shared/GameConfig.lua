@@ -11,6 +11,15 @@ return table.freeze({
 	PURCHASE_DEBOUNCE = 0.4,
 	STATE_REQUEST_COOLDOWN = 0.5,
 	TUTORIAL_END_UPGRADE = "P02",
-	-- Phase gate: which upgrades have pads/models built this phase. Phase 1 = P01, P02 (spec §11).
-	ENABLED_UPGRADES = table.freeze({ P01 = true, P02 = true }),
+	-- Phase gate: which upgrades have pads/models built. Phase 2 enables the full 15-row tree.
+	ENABLED_UPGRADES = table.freeze({
+		P01 = true, P02 = true, P03 = true, P04 = true, P05 = true, P06 = true, P07 = true, P08 = true,
+		P09 = true, P10 = true, P11 = true, P12 = true, P13 = true, P14 = true, P15 = true,
+	}),
+	-- Persistence (spec §10)
+	DATASTORE_NAME = "BLT_Profiles_v1",
+	AUTOSAVE_INTERVAL = 60,
+	SESSION_LOCK_TIMEOUT = 300, -- seconds after which another server's lock is considered stale
+	LOAD_ATTEMPTS = 4,
+	SAVE_ATTEMPTS = 3,
 })

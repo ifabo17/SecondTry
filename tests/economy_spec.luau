@@ -66,4 +66,16 @@ while not Rules.isComplete(s) and t < 3600 do
 	if not bought then t += 1; cash += Rules.incomePerSecond(s) end
 end
 print(("SIM: all 15 purchases after %d s of income (no walking time)"):format(t))
+
+-- Same greedy run with a walking/collecting overhead of 6 s per purchase (estimate, not measured).
+local s2, cash2, t2 = {}, 0, 0
+while not Rules.isComplete(s2) and t2 < 3600 do
+	local a = Rules.available(s2, allEnabled)
+	table.sort(a, function(x, y) return Upgrades.byId[x].cost < Upgrades.byId[y].cost end)
+	local id = a[1]
+	while cash2 < Upgrades.byId[id].cost do t2 += 1; cash2 += Rules.incomePerSecond(s2) end
+	for _ = 1, 6 do t2 += 1; cash2 += Rules.incomePerSecond(s2) end
+	cash2 -= Upgrades.byId[id].cost; s2[id] = true
+end
+print(("SIM: with 6 s walk per purchase, complete at %d s (%.1f min)"):format(t2, t2 / 60))
 print(("RESULT: %d passed, %d failed"):format(passed, failed))
