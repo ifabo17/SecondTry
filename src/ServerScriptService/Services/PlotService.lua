@@ -10,6 +10,7 @@ local Upgrades = require(Shared.UpgradeDefinitions)
 local Rules = require(Shared.EconomyRules)
 local Layout = require(Shared.PlotLayout)
 local Theme = require(Shared.ThemeConfig)
+local CampusLayout = require(Shared.CampusLayout)
 local PlotBuilder = require(ServerStorage.Templates.PlotBuilder)
 local BuildingKit = require(ServerStorage.Templates.BuildingKit)
 local TowerKit = require(ServerStorage.Templates.TowerKit)
@@ -241,49 +242,24 @@ local function scan()
 	end
 end
 
+-- Six anchors from CampusLayout (created at runtime unless the place already has a PlotAnchors folder).
 local function setupCampus(): { BasePart }
 	local anchorsFolder = workspace:FindFirstChild("PlotAnchors")
 	if not anchorsFolder then
-		-- Phase 1: one plot at the origin, plus a minimal ground and spawn in front of it.
 		anchorsFolder = Instance.new("Folder")
 		anchorsFolder.Name = "PlotAnchors"
-		local a = Instance.new("Part")
-		a.Name = "Anchor1"
-		a.Anchored, a.CanCollide, a.CanQuery, a.CanTouch, a.Transparency = true, false, false, false, 1
-		a.Size = Vector3.new(1, 1, 1)
-		a.CFrame = CFrame.new(0, 0.5, 0)
-		a.Parent = anchorsFolder
+		for i, cf in CampusLayout.anchors do
+			local a = Instance.new("Part")
+			a.Name = "Anchor" .. i
+			a.Anchored, a.CanCollide, a.CanQuery, a.CanTouch, a.Transparency = true, false, false, false, 1
+			a.Size = Vector3.new(1, 1, 1)
+			a.CFrame = cf
+			a.Parent = anchorsFolder
+		end
 		anchorsFolder.Parent = workspace
 	end
 	require(ServerStorage.Templates.Art.Environment).apply()
-	if not workspace:FindFirstChild("Campus") then
-		local campus = Instance.new("Folder")
-		campus.Name = "Campus"
-		local ground = Instance.new("Part")
-		ground.Name = "Ground"
-		ground.Anchored = true
-		ground.Size = Vector3.new(300, 1, 300)
-		ground.CFrame = CFrame.new(0, -0.6, 30)
-		ground.Color = Color3.fromRGB(120, 190, 110)
-		ground.Material = Enum.Material.Grass
-		ground.Parent = campus
-		local spawn = Instance.new("SpawnLocation")
-		spawn.Anchored = true
-		spawn.Size = Vector3.new(8, 1, 8)
-		spawn.CFrame = CFrame.new(0, -0.4, 52)
-		spawn.Neutral = true
-		spawn.Duration = 0
-		spawn.Parent = campus
-		local path = Instance.new("Part") -- paving from spawn to the lab entrance
-		path.Name = "Path"
-		path.Anchored = true
-		path.Size = Vector3.new(12, 0.2, 18)
-		path.CFrame = CFrame.new(0, -0.05, 41)
-		path.Color = Color3.fromHex("#C9CED8")
-		path.Material = Enum.Material.Pavement
-		path.Parent = campus
-		campus.Parent = workspace
-	end
+	require(ServerStorage.Templates.Campus).build()
 	local anchors = {}
 	for _, a in anchorsFolder:GetChildren() do
 		if a:IsA("BasePart") then
@@ -296,6 +272,27 @@ local function setupCampus(): { BasePart }
 	return anchors
 end
 
+-- Players walk through each other (spec §5: collisions must not impede movement).
+local function setupCollision()
+	local PhysicsService = game:GetService("PhysicsService")
+	pcall(function()
+		PhysicsService:RegisterCollisionGroup("LabPlayers")
+	end)
+	PhysicsService:CollisionGroupSetCollidable("LabPlayers", "LabPlayers", false)
+end
+
+local function tagCharacter(character: Model)
+	local function set(d: Instance)
+		if d:IsA("BasePart") then
+			d.CollisionGroup = "LabPlayers"
+		end
+	end
+	for _, d in character:GetDescendants() do
+		set(d)
+	end
+	character.DescendantAdded:Connect(set)
+end
+
 function PlotService.init(services, _remotes)
 	S = services
 	local active = workspace:FindFirstChild("ActivePlots") or Instance.new("Folder")
@@ -305,7 +302,9 @@ function PlotService.init(services, _remotes)
 		table.insert(plots, PlotBuilder.build("Plot" .. i, anchor.CFrame, active))
 	end
 
+	setupCollision()
 	local function onCharacter(player: Player, character: Model)
+		tagCharacter(character)
 		local plot = plotOf[player]
 		if plot then
 			task.defer(function()
@@ -324,6 +323,9 @@ function PlotService.init(services, _remotes)
 	Players.PlayerAdded:Connect(onPlayer)
 	for _, p in Players:GetPlayers() do
 		onPlayer(p)
+		if p.Character then
+			tagCharacter(p.Character)
+		end
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		local ok, err = pcall(PlotService.release, player)
