@@ -51,3 +51,12 @@ Studio copies of PlotService, VisualProductionController, TutorialController mat
 | Capsule colour | PASS | Capsules SmoothPlastic, opaque, Toastobot colour (screenshot S4) |
 
 Screenshot: `docs/screenshots/phase1/S4_after_fixes.jpg` (objective shows "Collect your cash" with pending > 0). Both earlier known issues resolved.
+
+## Phase 1 — final regression (2026-12-19, commit 930145b, local place)
+All 18 scripts in `BrainrotLabTycoon_dev.rbxl` match `src/` by hash. PASS: claim (only `claimed`), P01 +4 every 2 s (4…20 over 10.05 s), P02 refused at $0 (needed 30), collect 40 → 40, P02 40 → 10, income 12/cycle (36 in 6.1 s), dead body on cash pad for 3.2 s collects nothing, respawn at entrance (0, 3.1, 36) still owner at 12/cycle, console clean.
+
+NOT RUN in Phase 1 (single-player Studio test): second player claiming the same plot / visitor touching owner pads, leave → plot reset for a new owner, rejoin restore, DataStore failure. Manual check for the CEO: Studio → Test → Clients and Servers → 2 players; player 2 steps on player 1's pads and cash pad, nothing should happen.
+
+Known issues
+- A player who stops exactly on the edge where the claim pad and the cash pad overlap may see one "No cash ready" toast right after claiming. Cosmetic, no money effect.
+- Gray-box art only (expected until Phase 3). Capsules render only for the plot owner (D7).

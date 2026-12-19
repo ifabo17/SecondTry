@@ -1,6 +1,6 @@
 # Plan
 
-Status: **Phase 1 in progress (approved 2026-12-19).** Studio sync waits on B1.
+Status: **Phase 1 delivered 2026-12-19 — awaiting CEO approval for Phase 2.**
 
 ## Phase 0 — Setup and planning (spec §11)
 | Task | State |
@@ -12,7 +12,7 @@ Status: **Phase 1 in progress (approved 2026-12-19).** Studio sync waits on B1.
 | Confirm private dev place | NOT RUN — needs B1 |
 
 ### Blockers
-- **B1 Roblox Studio MCP.** Remote Control works on the PC (folder `Downloads\BrainrotLabTycoon`), Studio is running and its MCP is installed at `%LOCALAPPDATA%\Roblox\mcp.bat`, but it is not registered in Claude Code. Waiting on CEO OK to run `claude mcp add --scope user Roblox_Studio -- "...\mcp.bat"`.
+- ~~B1 Roblox Studio MCP~~ resolved: registered on the PC as `Roblox_Studio`; dev place `Downloads\BrainrotLabTycoon\BrainrotLabTycoon_dev.rbxl` (local, never published).
 
 ## Phase 1 — Gray-box, ONE plot (approved 2026-12-19)
 Goal: claim → P01 free → 2 s production → collect → buy P02 ($30), placeholder geometry.
