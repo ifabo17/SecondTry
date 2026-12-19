@@ -1,12 +1,12 @@
 # Asset registry
 
-No assets generated, imported or published yet. ForgeGUI credits spent: 0.
+ForgeGUI generations so far: 4 images (cost per image not shown by the API; `billing.commitDeferred`).
 
 | Asset ID | Name | Source | Use | Approval | Cost |
 |---|---|---|---|---|---|
+| mcp-artifact:6aa61a26-8c5e-4d1a-a7c9-7b55d3e461c2:0 | concept_lab.png | ForgeGUI image (thumbnail) | Lab mood/layout reference only (chamber creatures and belt route are generic, not ours) | Pending CEO | not observable |
+| mcp-artifact:9b26ea25-2368-493c-bf1e-e096fcddc54c:0 | concept_lineup.png | ForgeGUI image (thumbnail) | Creature reference for Studio builds and icons | Pending CEO | not observable |
+| mcp-artifact:6a7f0cfd-4f80-4cff-9163-130bbaf411c5:0 | concept_machines.png | ForgeGUI image (thumbnail) | Machine Mk I/II, chamber, amplifier gate reference | Pending CEO | not observable |
+| mcp-artifact:d5f30ab2-d30a-4fba-8721-890c78e9eef1:0 | concept_hud.png | ForgeGUI image (thumbnail) | HUD card/pill/icon style reference | Pending CEO | not observable |
 
-Planned Phase 3 approval set (spec §6), each needs CEO approval before generation:
-1. Lab exterior/interior concept keyframe
-2. Three-creature lineup (front + side)
-3. Machine + chamber concept sheet
-4. HUD mockup / icon style
+Files: `docs/concepts/`. None imported into Studio or published to Roblox.
