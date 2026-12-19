@@ -10,3 +10,4 @@ ForgeGUI generations so far: 4 images (cost per image not shown by the API; `bil
 | mcp-artifact:d5f30ab2-d30a-4fba-8721-890c78e9eef1:0 | concept_hud.png | ForgeGUI image (thumbnail) | HUD card/pill/icon style reference | Pending CEO | not observable |
 
 Files: `docs/concepts/`. None imported into Studio or published to Roblox.
+| 5 | 2026-12-19 | ForgeGUI generation_image (thumbnail), job 24855e36-70a9-4f62-b3e2-1b3fc946125d | Phase 3c creature lineup: watermelon-turtle Angurino, Lampadino Gufetto, Ventolino Pinguino, Bradipiano Lentissimo (concept reference only, not imported) | CEO approved 2026-12-19 | cost not observable |
