@@ -1,6 +1,6 @@
 # Plan
 
-Status: **Phase 3b (gray-box Research Tower) in progress, 2026-12-19.** Tower spec v2 approved (docs/TOWER_SPEC.md); it supersedes master spec §2, §4, §5 and §11 counts.
+Status: **Phase 3c (art + sound) delivered 2026-12-19, CEO review.** Next: Phase 4 six-plot campus + QA.
 
 ## Phase 3b — Gray-box Research Tower (approved 2026-12-19)
 | Task | State |

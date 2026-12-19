@@ -137,3 +137,15 @@ Visual tuning ideas (not changed)
 | Real phone test | NOT RUN |
 
 Known issues: roof neon sign letters run together at that size (2 fix loops used, deferred to Phase 3c art); statue gold reads as yellow; T60 pad sits next to the statue; one bot purchase retry at a pad edge (T10, 0.9 studs from the pad); owner sign partly hidden by the entrance-arch post; camera feels close inside covered floors.
+
+## Phase 3c — Art + sound (2026-12-19, Studio on CEO PC, local dev place)
+| Test | Result |
+|---|---|
+| Build-all T01–T60, console clean | PASS (after fixing T43 office-order crash, 79427ed) |
+| Client vs server part offsets after build-in slide fix | PASS (0 offsets across 59 models) |
+| Roof sign, entrance sign, satellite dish, owner sign readable/visible | PASS |
+| 6 sounds load (preloaded) and play: collect, purchase, capsule, denied, chirp, complete | PASS |
+| Creatures vs concept (turtle, Lampadino bulb + filament, Ventolino fan head, Bradipiano on keys) | PASS, visual notes below |
+| Phone test, full real-time run, cross-server lock | NOT RUN |
+
+Known issues: statue reads warm yellow-gold rather than shiny metal (2 fix loops used, CEO call); Lampadino filament overlaps the eyes at some angles; Bradipiano's piano is an upright box, not an open grand.
