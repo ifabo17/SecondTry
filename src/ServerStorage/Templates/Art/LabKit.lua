@@ -104,18 +104,13 @@ function LabKit.chamber(cf: CFrame, speciesId: string): Model
 	sg.PixelsPerStud = 60
 	sg.LightInfluence = 0
 	local name = Instance.new("TextLabel")
-	name.Size = UDim2.fromScale(1, 0.5)
+	name.Size = UDim2.fromScale(1, 1)
 	name.BackgroundTransparency = 1
 	name.Text = def.name
 	name.TextColor3 = Theme.amber
 	name.TextScaled = true
 	name.Font = Enum.Font.FredokaOne
 	name.Parent = sg
-	local line = name:Clone()
-	line.Position = UDim2.fromScale(0, 0.5)
-	line.Text = def.card
-	line.TextColor3 = Color3.new(1, 1, 1)
-	line.Parent = sg
 	sg.Parent = card
 	return m
 end
