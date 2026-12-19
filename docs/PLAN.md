@@ -1,6 +1,6 @@
 # Plan
 
-Status: **Phase 0 complete — awaiting CEO approval to start Phase 1.**
+Status: **Phase 1 in progress (approved 2026-12-19).** Studio sync waits on B1.
 
 ## Phase 0 — Setup and planning (spec §11)
 | Task | State |
@@ -14,7 +14,7 @@ Status: **Phase 0 complete — awaiting CEO approval to start Phase 1.**
 ### Blockers
 - **B1 Roblox Studio MCP.** Studio runs on the CEO's Windows PC. This cloud session sees no local MCP servers on that PC. Fix: CEO opens Roblox Studio with the private dev place and the Studio MCP plugin enabled, then approves a Remote Control session in a local project folder where Claude Code has the Roblox Studio MCP configured. The lead then runs read-only checks (list services, read place name/ID) before any edit.
 
-## Phase 1 — Gray-box, ONE plot (proposed, not approved)
+## Phase 1 — Gray-box, ONE plot (approved 2026-12-19)
 Goal: claim → P01 free → 2 s production → collect → buy P02 ($30), placeholder geometry.
 1. `ReplicatedStorage/Shared`: `UpgradeDefinitions` (full 15-row table, data only), `MachineDefinitions` (D1–D6), `ThemeConfig` (palette).
 2. `Remotes`: `StateChanged`, `Feedback`, `RequestState`.
