@@ -104,10 +104,11 @@ local function updatePadVisuals(plot)
 			local color = if affordable then Theme.green else Theme.coral
 			if pad.Color ~= color then
 				pad.Color = color
+				plot.padLabels[id].TextColor3 = if affordable then Color3.fromHex("#5BFF6B") else Color3.fromHex("#FF5A4E")
 			end
 		end
 	end
-	local text = "COLLECT CASH\n" .. PlotBuilder.formatCash(profile.pendingCash)
+	local text = PlotBuilder.formatCash(profile.pendingCash)
 	if plot.cashLabel.Text ~= text then
 		plot.cashLabel.Text = text
 		plot.cashPad.Transparency = if profile.pendingCash > 0 then 0 else 0.5

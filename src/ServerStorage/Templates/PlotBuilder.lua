@@ -29,24 +29,33 @@ function PlotBuilder.at(cf: CFrame, x: number, y: number, z: number): CFrame
 	return cf * CFrame.new(x, Layout.size.Y / 2 + y, z)
 end
 
+-- Outlined label, simulator style: bold white text with a thick dark stroke, no background box.
+local function outlined(parent: Instance, text: string, color: Color3, pos: UDim2, size: UDim2): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Position = pos
+	label.Size = size
+	label.Text = text
+	label.TextColor3 = color
+	label.TextScaled = true
+	label.Font = Enum.Font.LuckiestGuy
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromHex("#0E1524")
+	stroke.Thickness = 3
+	stroke.Parent = label
+	label.Parent = parent
+	return label
+end
+PlotBuilder.outlined = outlined
+
 local function billboard(adornee: BasePart, lines: number, offsetY: number): (BillboardGui, TextLabel)
 	local gui = Instance.new("BillboardGui")
-	gui.Size = UDim2.fromScale(8, 1.4 * lines)
+	gui.Size = UDim2.fromScale(9, 1.3 * lines)
 	gui.StudsOffsetWorldSpace = Vector3.new(0, offsetY, 0)
-	gui.MaxDistance = 80
+	gui.MaxDistance = 90
 	gui.LightInfluence = 0
 	gui.Adornee = adornee
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Theme.navy
-	label.BackgroundTransparency = 0.15
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextScaled = true
-	label.Font = Theme.font
-	label.Parent = gui
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0.2, 0)
-	corner.Parent = label
+	local label = outlined(gui, "", Color3.new(1, 1, 1), UDim2.new(), UDim2.fromScale(1, 1))
 	gui.Parent = adornee
 	return gui, label
 end
@@ -60,12 +69,22 @@ PlotBuilder.formatCash = formatCash
 PlotBuilder.part = part
 PlotBuilder.billboard = billboard
 
-local function makePad(cf: CFrame, size: Vector3, color: Color3, text: string, parent: Instance, name: string): (BasePart, TextLabel)
-	local pad = part({ Name = name, Size = size, CFrame = cf, Color = color, Material = Enum.Material.Neon, CanCollide = false, CanQuery = false, CanTouch = false })
-	local _, label = billboard(pad, 2, 3)
-	label.Text = text
+-- Floor button: coloured slab with a white rim, plus a floating title and a big price.
+local function makePad(cf: CFrame, size: Vector3, color: Color3, title: string, price: string, parent: Instance, name: string): (BasePart, TextLabel)
+	local pad = part({ Name = name, Size = size, CFrame = cf, Color = color, CanCollide = false, CanQuery = false, CanTouch = false })
+	local rim = part({ Name = "Rim", Size = Vector3.new(size.X + 0.6, size.Y - 0.1, size.Z + 0.6), CFrame = cf * CFrame.new(0, -0.05, 0), Color = Color3.new(1, 1, 1), CanCollide = false, CanQuery = false, CanTouch = false })
+	rim.Parent = pad
+	local gui = Instance.new("BillboardGui")
+	gui.Size = UDim2.fromScale(10, 3.2)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 3.6, 0)
+	gui.MaxDistance = 70
+	gui.LightInfluence = 0
+	gui.Adornee = pad
+	outlined(gui, title, Color3.new(1, 1, 1), UDim2.new(), UDim2.fromScale(1, 0.42))
+	local priceLabel = outlined(gui, price, Color3.fromHex("#5BFF6B"), UDim2.fromScale(0, 0.42), UDim2.fromScale(1, 0.58))
+	gui.Parent = pad
 	pad.Parent = parent
-	return pad, label
+	return pad, priceLabel
 end
 
 function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
@@ -122,9 +141,10 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 	signLabel.Parent = sg
 	sg.Parent = sign
 
-	local claimPad, claimLabel = makePad(PlotBuilder.at(cf, Layout.claimPad.X, 0.2, Layout.claimPad.Y), Layout.claimPadSize, Theme.amber, "CLAIM LAB", padFolder, "ClaimPad")
+	local claimPad, claimLabel = makePad(PlotBuilder.at(cf, Layout.claimPad.X, 0.2, Layout.claimPad.Y), Layout.claimPadSize, Theme.amber, "CLAIM LAB", "FREE", padFolder, "ClaimPad")
 	claimLabel.TextColor3 = Theme.amber
-	local cashPad, cashLabel = makePad(PlotBuilder.at(cf, Layout.cashPad.X, 0.2, Layout.cashPad.Y), Layout.cashPadSize, Theme.green, "COLLECT CASH", padFolder, "CashPad")
+	local cashPad, cashLabel = makePad(PlotBuilder.at(cf, Layout.cashPad.X, 0.2, Layout.cashPad.Y), Layout.cashPadSize, Theme.green, "COLLECT", "$0", padFolder, "CashPad")
+	cashLabel.TextColor3 = Theme.amber
 	cashPad.Parent = nil -- shown only once owned
 
 	local pads: { [string]: BasePart } = {}
@@ -133,7 +153,7 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 		local pos = Layout.pads[u.id]
 		if Config.ENABLED_UPGRADES[u.id] and pos then
 			local priceText = if u.cost == 0 then "FREE" else formatCash(u.cost)
-			local pad, label = makePad(PlotBuilder.at(cf, pos.X, 0.2, pos.Y), Layout.padSize, Theme.green, u.padLabel .. "\n" .. priceText, padFolder, "Pad_" .. u.id)
+			local pad, label = makePad(PlotBuilder.at(cf, pos.X, 0.2, pos.Y), Layout.padSize, Theme.green, u.padLabel, priceText, padFolder, "Pad_" .. u.id)
 			pad.Parent = nil -- revealed by PlotService.refreshPads
 			pads[u.id] = pad
 			padLabels[u.id] = label
@@ -185,7 +205,7 @@ function PlotBuilder.reset(plot)
 		pad.Parent = nil
 	end
 	plot.cashPad.Parent = nil
-	plot.cashLabel.Text = "COLLECT CASH"
+	plot.cashLabel.Text = "$0"
 	plot.cashPad.Transparency = 0.5
 	plot.claimPad.Parent = plot.padFolder
 	plot.signLabel.Text = "Available Lab"
