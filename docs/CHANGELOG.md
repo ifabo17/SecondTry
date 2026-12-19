@@ -15,3 +15,8 @@
 - Completion: fires once on the 15th purchase, owner sign 15/15, "Laboratory Complete!" sign with session time.
 - Persistence: DataStore with session lock, retries, safe failed-load state; isolated mock store in Studio.
 - Observed full run: 15/15 in 11:24 (target 8–12 min).
+
+## 0.3.0 — Phase 3 art vertical slice (2026-12-19)
+- Procedural art kit from the approved concepts: three creatures with idle animations, Mk I/II machines per species, chambers with specimen cards, scanner gate (2 states), collector, animated belt, capsules with shell + core.
+- Daylight lighting, softer lamps, framed windows, entrance ramp and path. HUD restyle (rounded type, white outline, coin icon). Build-in slide + sparkle on purchase.
+- 501 parts on a completed plot. No audio yet (needs approval for paid SFX).
