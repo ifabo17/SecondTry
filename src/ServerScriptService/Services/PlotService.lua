@@ -145,6 +145,15 @@ local function scan()
 						now[pad] = true
 						if not occ[pad] then
 							onEnter(player, plot, pad)
+							if pad == plot.claimPad and plot.owner == player then
+								-- Pads revealed by the claim (cash pad overlaps the claim pad) count as
+								-- already occupied, so claiming never triggers a $0 collect.
+								for _, other in plot.padFolder:GetChildren() do
+									if other:IsA("BasePart") and inside(other, root.Position) then
+										now[other] = true
+									end
+								end
+							end
 						end
 					end
 				end

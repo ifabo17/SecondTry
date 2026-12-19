@@ -34,8 +34,8 @@ local function getCapsule(): BasePart
 	c.Size = Vector3.new(1.2, 1.2, 1.2)
 	c.Anchored = true
 	c.CanCollide, c.CanTouch, c.CanQuery, c.CastShadow = false, false, false, false
-	c.Material = Enum.Material.Glass
-	c.Transparency = 0.2
+	c.Material = Enum.Material.SmoothPlastic -- gray-box; Phase 3 adds the translucent shell + core
+	c.Transparency = 0
 	return c
 end
 

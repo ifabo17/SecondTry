@@ -27,7 +27,7 @@ function TutorialController.objective(state: any, lastFeedback: string?): string
 		return "Buy another machine"
 	end
 	if #state.available == 0 then
-		return "Keep earning cash"
+		return if state.pending > 0 then "Collect your cash" else "Keep earning cash"
 	end
 	return "Upgrade your lab"
 end
