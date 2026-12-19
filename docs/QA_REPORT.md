@@ -149,3 +149,17 @@ Known issues: roof neon sign letters run together at that size (2 fix loops used
 | Phone test, full real-time run, cross-server lock | NOT RUN |
 
 Known issues: statue reads warm yellow-gold rather than shiny metal (2 fix loops used, CEO call); Lampadino filament overlaps the eyes at some angles; Bradipiano's piano is an upright box, not an open grand.
+
+## Phase 4 — Six-plot campus + QA (2026-12-19, Studio on CEO PC, local dev place)
+| Test | Result |
+|---|---|
+| 6 plots, claim pads, 2x3 facing promenade, spawn at plaza | PASS |
+| One plot per player (second claim pad ignored) | PASS (solo) |
+| Rotated north-row plot: buy, collect, capsules on own belt | PASS |
+| Security review (subagent): 0 exploits; 4 robustness issues fixed in 8e52b8f | PASS |
+| Player-vs-player: claim, visitor buy/collect blocked, pass-through | NOT RUN (Studio MCP is single-player); collision group verified in config |
+| 6 finished towers (5 visual clones): 12,511 server / 12,577 client BaseParts; 60.0 FPS avg over 20.3 s, worst frame 21.6 ms (Studio 60 FPS cap, CEO PC) | PASS on PC; phone NOT RUN |
+| Persistence across sessions / DataStore session lock | NOT RUN (Studio mock store resets per Play; needs a published private test place) |
+
+Manual multiplayer steps: Studio Test tab, Clients and Servers, 2 Players, Start. A claims a plot and steps on a second claim pad (no second claim). B claims another plot and walks onto A's buy pads and cash pad (nothing happens, A's balance unchanged). A and B walk into each other (they pass through).
+Known issues: skyline blocks look pale/translucent up close; dark backs of entrance signs visible in aerial views.

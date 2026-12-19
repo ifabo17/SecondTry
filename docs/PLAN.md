@@ -1,6 +1,6 @@
 # Plan
 
-Status: **Phase 3c (art + sound) delivered 2026-12-19, CEO review.** Next: Phase 4 six-plot campus + QA.
+Status: **Phase 4 (six-plot campus + QA) delivered 2026-12-19, CEO alpha sign-off pending.**
 
 ## Phase 3b — Gray-box Research Tower (approved 2026-12-19)
 | Task | State |
