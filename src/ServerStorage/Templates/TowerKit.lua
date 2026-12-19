@@ -446,13 +446,15 @@ function TowerKit.Satellite(plot)
 	disc("DishBack", 6.4, 0.3, -0.35, Theme.metalBlue)
 	disc("Dish", 6, 0.3, -0.15, Theme.white)
 	disc("DishInner", 3.6, 0.3, 0.0, Color3.fromHex("#DCE6F2"))
-	for _, a in { 0, 120, 240 } do -- three struts to the feed horn
+	local hornLocal = Vector3.new(0, 0, 3.2)
+	for _, a in { 90, 210, 330 } do -- three struts from the dish rim, meeting at the feed horn
 		local r = math.rad(a)
-		local strut = part({ Name = "Strut", Size = Vector3.new(0.18, 0.18, 3.4), Color = Theme.navy, CanCollide = false })
-		strut.CFrame = tilt * CFrame.new(math.cos(r) * 1.4, math.sin(r) * 1.4, 1.5) * CFrame.Angles(math.sin(r) * 0.4, -math.cos(r) * 0.4, 0)
+		local rim = Vector3.new(math.cos(r) * 2.6, math.sin(r) * 2.6, 0)
+		local strut = part({ Name = "Strut", Size = Vector3.new(0.18, 0.18, (hornLocal - rim).Magnitude), Color = Theme.navy, CanCollide = false })
+		strut.CFrame = tilt * CFrame.lookAt((rim + hornLocal) / 2, hornLocal)
 		strut.Parent = m
 	end
-	local horn = part({ Name = "Horn", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = tilt * CFrame.new(0, 0, 3), Color = Theme.coral, Material = Enum.Material.Neon, CanCollide = false })
+	local horn = part({ Name = "Horn", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = tilt * CFrame.new(hornLocal), Color = Theme.coral, Material = Enum.Material.Neon, CanCollide = false })
 	horn.Parent = m
 end
 
@@ -517,8 +519,8 @@ end
 function TowerKit.GoldenStatue(plot)
 	local m = model(plot, "GoldenStatue")
 	local y = Y(4)
-	local GOLD = Color3.fromHex("#C9971C") -- darker base + metal + reflectance reads as gold, not yellow
-	local SHINE = Color3.fromHex("#FFE08A")
+	local GOLD = Color3.fromHex("#A8700F") -- deep amber base; with Metal + reflectance it reads as gold, not yellow
+	local SHINE = Color3.fromHex("#FFD36B")
 	box(plot, m, 9.5, -8.5, 18.5, 0.5, y, 2, nil, solid({ Color = Theme.navy }))
 	box(plot, m, 9.9, -8.1, 18.1, 0.1, y + 2, 0.3, nil, { Color = GOLD, Material = Enum.Material.Metal, Reflectance = 0.3 })
 	local statue = Creatures.build("toastobot", at(plot.cframe, 14, y + 2.3, -4) * CFrame.Angles(0, math.pi, 0))

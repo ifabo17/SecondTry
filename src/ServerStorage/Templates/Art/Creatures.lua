@@ -188,7 +188,8 @@ function Creatures.bulbowl(cf: CFrame): Model
 	for i, y in { 1.95, 2.1, 2.25 } do
 		Parts.cylinder(m, "Cap" .. i, at(0, y, 0), 0.14, 1.0 - i * 0.04, "#A8BCCB", "Y")
 	end
-	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF3B0", { Material = Enum.Material.Glass, Transparency = 0.35 }), "bulb")
+	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF6C8", { Material = Enum.Material.SmoothPlastic, Transparency = 0.08 }), "bulb") -- near-opaque so it reads through chamber glass
+	tag(Parts.ball(m, "BulbShine", at(-0.35, 3.4, -0.55), 0.35, "#FFFFFF", { Material = Enum.Material.Neon }), "bulb")
 	tag(Parts.cylinder(m, "Filament", at(0, 2.95, 0), 0.7, 0.12, "#FFD35B", "X", { Material = Enum.Material.Neon }), "bulb")
 	eye(m, at(-0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
 	eye(m, at(0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
@@ -217,16 +218,22 @@ function Creatures.fanguin(cf: CFrame): Model
 		Parts.ellipsoid(m, "Foot", at(sx * 0.45, 0.12, -0.35), Vector3.new(0.6, 0.2, 0.7), "#FFB347")
 		tag(Parts.ellipsoid(m, "Flipper", at(sx * 1.0, 1.3, 0), Vector3.new(0.25, 1.1, 0.6), "#2B3A55"), if sx < 0 then "wingL" else "wingR")
 	end
-	Parts.cylinder(m, "Cage", at(0, 2.75, -0.55), 0.25, 1.6, "#A8BCCB", "Z", { Transparency = 0.2 })
-	tag(Parts.cylinder(m, "Hub", at(0, 2.75, -0.72), 0.2, 0.4, "#FF5A4E", "Z"), "fan")
+	-- head: a fan housing on the body, with the caged fan as its face
+	Parts.ellipsoid(m, "Head", at(0, 2.75, 0), Vector3.new(1.7, 1.5, 1.4), "#2B3A55")
+	Parts.cylinder(m, "CageRim", at(0, 2.75, -0.62), 0.18, 1.55, "#C9D6E8", "Z")
+	Parts.cylinder(m, "CageBack", at(0, 2.75, -0.55), 0.08, 1.4, "#E8F1FF", "Z")
+	for _, a in { 0, 45, 90, 135 } do -- cage wires across the face
+		Parts.block(m, "Wire", at(0, 2.75, -0.74) * CFrame.Angles(0, 0, math.rad(a)), Vector3.new(1.45, 0.05, 0.04), "#C9D6E8")
+	end
+	tag(Parts.cylinder(m, "Hub", at(0, 2.75, -0.68), 0.18, 0.36, "#FF5A4E", "Z"), "fan")
 	for i = 0, 2 do
 		local rot = CFrame.Angles(0, 0, i * 2 * math.pi / 3)
-		tag(Parts.block(m, "Blade", at(0, 2.75, -0.7) * rot * CFrame.new(0, 0.42, 0), Vector3.new(0.3, 0.7, 0.05), "#7FA8FF"), "fan")
+		tag(Parts.block(m, "Blade", at(0, 2.75, -0.66) * rot * CFrame.new(0, 0.38, 0), Vector3.new(0.32, 0.62, 0.05), "#7FA8FF"), "fan")
 	end
-	for _, sx in { -1, 1 } do
-		eye(m, at(sx * 0.55, 3.35, -0.5), 0.36, "#FFFDF5", "#273C56")
+	for _, sx in { -1, 1 } do -- eyes perched on top of the housing
+		eye(m, at(sx * 0.42, 3.42, -0.42), 0.38, "#FFFDF5", "#273C56")
 	end
-	Parts.wedge(m, "Beak", at(0, 2.2, -0.9) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.35, 0.25, 0.35), "#FFB347")
+	Parts.wedge(m, "Beak", at(0, 1.95, -0.85) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.35, 0.25, 0.35), "#FFB347")
 	for i, color in { "#5BFF6B", "#FFD35B", "#FF5A4E" } do -- speed buttons on the belly
 		Parts.cylinder(m, "SpeedButton", at(-0.3 + (i - 1) * 0.3, 0.9, -0.88), 0.1, 0.18, color, "Z")
 	end
@@ -256,15 +263,15 @@ function Creatures.slothpiano(cf: CFrame): Model
 			tag(k, "key")
 		end
 	end
-	tag(Parts.ellipsoid(m, "Head", at(0, 2.35, -0.55), Vector3.new(1.3, 1.1, 1.1), "#B08A6A"), "head")
-	tag(Parts.ellipsoid(m, "Mask", at(0, 2.3, -1.0), Vector3.new(1.0, 0.65, 0.3), "#F3E3C8"), "head")
+	tag(Parts.ellipsoid(m, "Head", at(0, 2.0, -0.95), Vector3.new(1.3, 1.0, 1.1), "#B08A6A"), "head") -- slumped over the keys
+	tag(Parts.ellipsoid(m, "Mask", at(0, 1.95, -1.42), Vector3.new(1.0, 0.6, 0.3), "#F3E3C8"), "head")
 	for _, sx in { -1, 1 } do
-		tag(Parts.ellipsoid(m, "EyePatch", at(sx * 0.27, 2.35, -1.1), Vector3.new(0.34, 0.2, 0.1), "#5A4030"), "head")
-		tag(Parts.cylinder(m, "Arm", at(sx * 0.75, 1.75, -0.95), 0.9, 0.22, "#B08A6A", "X"), "head")
+		tag(Parts.ellipsoid(m, "EyePatch", at(sx * 0.27, 2.0, -1.52), Vector3.new(0.34, 0.2, 0.1), "#5A4030"), "head")
+		tag(Parts.cylinder(m, "Arm", at(sx * 0.72, 1.62, -1.15), 0.9, 0.22, "#B08A6A", "X"), "head")
 	end
-	tag(Parts.ball(m, "Nose", at(0, 2.2, -1.18), 0.18, "#3A2A20"), "head")
+	tag(Parts.ball(m, "Nose", at(0, 1.85, -1.58), 0.18, "#3A2A20"), "head")
 	for _, sx in { -1, 1 } do
-		tag(Parts.cylinder(m, "SleepyEye", at(sx * 0.27, 2.36, -1.16), 0.2, 0.05, "#1B1B22", "X"), "head")
+		tag(Parts.cylinder(m, "SleepyEye", at(sx * 0.27, 2.01, -1.58), 0.2, 0.05, "#1B1B22", "X"), "head")
 		for c = -1, 1 do
 			Parts.block(m, "Claw", at(sx * 0.75 + c * 0.08, 1.55, -1.3), Vector3.new(0.05, 0.05, 0.22), "#F3E3C8")
 		end

@@ -28,7 +28,35 @@ function PlotService.entranceCFrame(plot): CFrame
 	return PlotBuilder.at(plot.cframe, Layout.entrance.X, 3, Layout.entrance.Y + 4) * CFrame.Angles(0, 0, 0)
 end
 
-function PlotService.applyUpgrade(plot, upgradeId: string, _animate: boolean)
+-- Name of the model an upgrade builds in plot.purchasedFolder (the client build-in effect uses the same rule).
+local function modelNameFor(def): string?
+	if def.effect == "machine" or def.effect == "decor" then
+		return def.target
+	elseif def.effect == "chamber" then
+		return "Chamber_" .. def.target
+	elseif def.effect == "multiplier" then
+		return "Amplifier"
+	end
+	return nil
+end
+
+function PlotService.applyUpgrade(plot, upgradeId: string, animate: boolean)
+	PlotService.buildUpgrade(plot, upgradeId, animate)
+	local def = Upgrades.byId[upgradeId]
+	local name = def and modelNameFor(def)
+	local m = name and plot.purchasedFolder:FindFirstChild(name)
+	if m then
+		local n = 0
+		for _, d in m:GetDescendants() do
+			if d:IsA("BasePart") then
+				n += 1
+			end
+		end
+		m:SetAttribute("PartCount", n)
+	end
+end
+
+function PlotService.buildUpgrade(plot, upgradeId: string, _animate: boolean)
 	local def = Upgrades.byId[upgradeId]
 	if not def then
 		return

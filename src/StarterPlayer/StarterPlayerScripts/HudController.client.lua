@@ -18,7 +18,11 @@ local BIG = Enum.Font.LuckiestGuy
 local SMALL = Enum.Font.FredokaOne
 
 local function formatCash(n: number): string
-	if n >= 1_000_000 then
+	if n >= 1e12 then
+		return ("$%.2fT"):format(n / 1e12)
+	elseif n >= 1e9 then
+		return ("$%.2fB"):format(n / 1e9)
+	elseif n >= 1_000_000 then
 		return ("$%.2fM"):format(n / 1_000_000)
 	elseif n >= 100_000 then
 		return ("$%.1fK"):format(n / 1000)

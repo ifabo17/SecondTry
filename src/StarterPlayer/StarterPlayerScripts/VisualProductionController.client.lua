@@ -251,6 +251,25 @@ local function buildIn(upgradeId: string)
 	if not model then
 		return
 	end
+	-- Big models replicate in pieces. Only slide once every part has arrived (server sets PartCount);
+	-- moving a half-loaded model left late parts offset by the slide (roof sign bug, Phase 3c).
+	local expected = model:GetAttribute("PartCount") :: number?
+	local function loaded(): number
+		local n = 0
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") then
+				n += 1
+			end
+		end
+		return n
+	end
+	local waited = 0
+	while expected and loaded() < expected and waited < 2 do
+		waited += task.wait(0.1)
+	end
+	if not expected or loaded() < expected then
+		return -- skip the slide rather than risk misplacing parts
+	end
 	local target = model:GetPivot()
 	local value = Instance.new("NumberValue")
 	value.Value = -2

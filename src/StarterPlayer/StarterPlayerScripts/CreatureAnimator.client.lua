@@ -141,7 +141,7 @@ local function pose(e: Entry, t: number): (CFrame, (string, CFrame) -> CFrame)
 		local press = if loop > 4.8 then math.sin((loop - 4.8) / 1.2 * math.pi) else 0
 		return CFrame.new(), function(tag, rel)
 			if tag == "head" then
-				return around(Vector3.new(0, 1.9, -0.5), CFrame.Angles(0.15 * wave(t, 5) - 0.1, 0, 0)) * rel
+				return around(Vector3.new(0, 1.7, -0.5), CFrame.Angles(0.08 * wave(t, 5), 0, 0)) * rel
 			elseif tag == "key" then
 				return CFrame.new(0, -0.05 * press, 0) * rel
 			end
