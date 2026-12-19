@@ -6,6 +6,7 @@ local SoundService = game:GetService("SoundService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Sounds = require(Shared:WaitForChild("SoundConfig"))
 local Upgrades = require(Shared:WaitForChild("UpgradeDefinitions"))
+local Creatures = require(Shared:WaitForChild("CreatureDefinitions"))
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local folder = Instance.new("Folder")
@@ -30,9 +31,10 @@ local function get(key: string): Sound?
 	return s
 end
 
-local function play(key: string)
+local function play(key: string, pitch: number?)
 	local s = get(key)
 	if s then
+		s.PlaybackSpeed = pitch or 1
 		s.TimePosition = 0
 		s:Play()
 	end
@@ -61,7 +63,8 @@ Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)
 		play("purchase")
 		local def = Upgrades.byId[f.upgradeId or ""]
 		if def and def.effect == "chamber" then
-			task.delay(0.6, play, "chirp") -- the new creature says hello
+			local species = (Creatures :: any)[def.target or ""]
+			task.delay(0.6, play, "chirp", species and species.chirpPitch or 1) -- the new creature says hello
 		end
 	elseif f.kind == "insufficient" then
 		play("denied")

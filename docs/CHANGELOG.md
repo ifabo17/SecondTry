@@ -27,3 +27,6 @@
 - New placeholder creatures: Lampadino Gufetto, Ventolino Pinguino, Bradipiano Lentissimo.
 - Entrance sign rebuilt as a 3D marquee sign with block letters; owner sign uses outlined type.
 - Save schema 2 with migration from the 15-button alpha. Objective line names the next button and its floor.
+
+## 0.4.1 (2026-12-19)
+- Per-creature unlock chirp pitch; new specimen-card lines for all six creatures.
