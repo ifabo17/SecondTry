@@ -142,7 +142,12 @@ end
 
 local lastCash = 0
 local function render()
-	objective.Text = "➜ " .. Tutorial.objective(state, lastFeedbackKind)
+	-- The objective is advisory: if it ever errors, the money display must still update.
+	local ok, line = pcall(Tutorial.objective, state, lastFeedbackKind)
+	objective.Text = "➜ " .. (if ok then line else "Keep earning cash")
+	if not ok then
+		warn("[HUD] objective failed: " .. tostring(line))
+	end
 	if not state or not state.loaded then
 		return
 	end
