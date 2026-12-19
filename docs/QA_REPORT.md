@@ -87,3 +87,7 @@ Known issues (minor, no fix applied)
 - When a load fails mid-session (test-only path), the HUD keeps the last cash/pending/"Lab 15/15" numbers next to the failure objective. On a real join there are no previous numbers.
 - The completion time is shown whenever the lab was built from an empty purchase list in one session; injected cash in tests also gets a time ("0:39").
 - Phase 1 note still applies: claim-pad/cash-pad edge can give one "No cash ready" toast (seen once at 0.4 s, no money effect).
+
+### Phase 2 review notes (lead)
+- Longest wait in the run: 194 s saving for P08 ($16,000) at $82.5/s, after P15. Candidate for a price tweak if the CEO wants (balance only).
+- Overhead lamps and Mk. II neon trim read too bright in the overview; Phase 3 art pass will tone lighting down.

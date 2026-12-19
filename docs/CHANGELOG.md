@@ -9,3 +9,9 @@
 - Full 15-row upgrade table and six machines in config; only P01/P02 enabled.
 - Hardening from security review: guarded apply/release, dead-body pad check, balance clamp.
 - Local dev place `BrainrotLabTycoon_dev.rbxl` on the CEO's PC (not in git).
+
+## 0.2.0 — Phase 2 alpha economy (2026-12-19)
+- All 15 upgrades live with gray-box visuals: six machines, amplifier gate (2 states), three chambers with specimen cards, entrance arch, walls, lighting/pipes, director's desk.
+- Completion: fires once on the 15th purchase, owner sign 15/15, "Laboratory Complete!" sign with session time.
+- Persistence: DataStore with session lock, retries, safe failed-load state; isolated mock store in Studio.
+- Observed full run: 15/15 in 11:24 (target 8–12 min).
