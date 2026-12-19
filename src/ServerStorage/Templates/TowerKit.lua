@@ -10,6 +10,7 @@ local Theme = require(Shared.ThemeConfig)
 local PlotBuilder = require(ServerStorage.Templates.PlotBuilder)
 local BuildingKit = require(ServerStorage.Templates.BuildingKit)
 local LabKit = require(ServerStorage.Templates.Art.LabKit)
+local Creatures = require(ServerStorage.Templates.Art.Creatures)
 
 local part = PlotBuilder.part
 local at = PlotBuilder.at
@@ -471,13 +472,23 @@ function TowerKit.NeonSign(plot)
 		box(plot, m, x, -HZ + 1.5, x, -HZ + 1.5, y, 8, 1, solid({ Color = Theme.navy }))
 	end
 	local cf = at(plot.cframe, 0, y + 11, -HZ + 1.5)
-	part({ Name = "Board", Size = Vector3.new(44, 11, 0.6), CFrame = cf * CFrame.new(0, 0, -0.5), Color = INK }).Parent = m
-	BuildingKit.blockWord(m, cf * CFrame.new(0, 2.3, 0), "BRAINROT", 0.8, Theme.coral, INK)
-	BuildingKit.blockWord(m, cf * CFrame.new(0, -2.9, 0), "LAB", 0.6, Theme.cyan, INK)
-	for _, d in m:GetDescendants() do
-		if d:IsA("BasePart") and d.Name == "Letter" then
-			d.Material = Enum.Material.Neon
-		end
+	part({ Name = "BoardBack", Size = Vector3.new(45, 12, 0.6), CFrame = cf * CFrame.new(0, 0, -0.8), Color = INK }).Parent = m
+	part({ Name = "Board", Size = Vector3.new(44, 11, 0.6), CFrame = cf * CFrame.new(0, 0, -0.5), Color = Color3.fromHex("#2B4C8C") }).Parent = m
+	-- Solid letters (neon bled the gaps shut and made them unreadable); the glow comes from bulbs.
+	BuildingKit.blockWord(m, cf * CFrame.new(0, 2.3, 0), "BRAINROT", 0.8, Theme.amber, INK)
+	BuildingKit.blockWord(m, cf * CFrame.new(0, -2.9, 0), "LAB", 0.6, Color3.new(1, 1, 1), INK)
+	local i = 0
+	local function bulb(x: number, y: number)
+		i += 1
+		part({ Name = "Bulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), CFrame = cf * CFrame.new(x, y, 0), Color = if i % 2 == 0 then Theme.amber else Color3.fromHex("#FFF3D6"), Material = Enum.Material.Neon, CanCollide = false }).Parent = m
+	end
+	for x = -21, 21.01, 2 do
+		bulb(x, 5)
+		bulb(x, -5)
+	end
+	for y = -3, 3.01, 2 do
+		bulb(-21, y)
+		bulb(21, y)
 	end
 end
 
@@ -490,30 +501,40 @@ function TowerKit.Fountain(plot)
 	ball(plot, m, 14, y + 4, 20, 1.6, Color3.fromHex("#9FE3F5"), { Material = Enum.Material.Glass, Transparency = 0.3 })
 end
 
--- Capstone: a big gold brainrot on a navy plinth (gray-box silhouette; final art in Phase 3c).
+-- Capstone: a giant gold Tostolino on a navy plinth (the founding creature of the lab).
 function TowerKit.GoldenStatue(plot)
 	local m = model(plot, "GoldenStatue")
 	local y = Y(4)
-	local gold = { Material = Enum.Material.Foil, Reflectance = 0.15 }
 	local GOLD = Color3.fromHex("#F2C230")
-	box(plot, m, 10, -8, 18, 0, y, 2, nil, solid({ Color = Theme.navy }))
-	box(plot, m, 10.4, -7.6, 17.6, -0.4, y + 2, 0.4, nil, { Color = GOLD, Material = Enum.Material.Foil })
-	local body = box(plot, m, 12, -5.5, 16, -2.5, y + 2.4, 5.5, nil, solid({ Color = GOLD }))
-	for k, v in gold do
-		(body :: any)[k] = v
+	box(plot, m, 9.5, -8.5, 18.5, 0.5, y, 2, nil, solid({ Color = Theme.navy }))
+	box(plot, m, 9.9, -8.1, 18.1, 0.1, y + 2, 0.3, nil, { Color = GOLD, Material = Enum.Material.Foil })
+	local statue = Creatures.build("toastobot", at(plot.cframe, 14, y + 2.3, -4) * CFrame.Angles(0, math.pi, 0))
+	statue:SetAttribute("CreatureId", nil) -- a statue: the creature animator must not pick it up
+	statue.Name = "Statue"
+	statue:ScaleTo(2.6)
+	for _, d in statue:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			local dark = d.Name == "Pupil" or d.Name == "Mouth" or d.Name == "Slot"
+			d.Color = if dark then INK else GOLD
+			d.Material = if dark then Enum.Material.SmoothPlastic else Enum.Material.Foil
+			d.Reflectance = if dark then 0 else 0.2
+		end
 	end
-	box(plot, m, 11.6, -5.9, 16.4, -2.1, y + 7.9, 1.2, nil, { Color = Color3.fromHex("#D9A520"), Material = Enum.Material.Foil })
-	for _, dx in { -1, 1 } do
-		ball(plot, m, 14 + dx * 0.9, y + 6.2, -2.3, 1, INK)
-		box(plot, m, 14 + dx * 2.6, -4.3, 14 + dx * 2.6, -3.7, y + 5.5, 3.5, 0.8, { Color = GOLD, Material = Enum.Material.Foil }) -- raised arms
-	end
-	box(plot, m, 14.8, -4, 14.8, -4, y + 9.1, 2, 0.25, { Color = INK })
-	ball(plot, m, 14.8, y + 11.3, -4, 0.9, Theme.coral, { Material = Enum.Material.Neon })
-	local light = Instance.new("PointLight")
-	light.Color = GOLD
-	light.Range = 16
-	light.Brightness = 1.2
-	light.Parent = body
+	statue.Parent = m
+	local glow = Instance.new("PointLight")
+	glow.Color = GOLD
+	glow.Range = 18
+	glow.Brightness = 1.5
+	glow.Parent = statue.PrimaryPart
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Color = ColorSequence.new(GOLD)
+	sparkle.Rate = 4
+	sparkle.Lifetime = NumberRange.new(1, 1.6)
+	sparkle.Speed = NumberRange.new(1, 2)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Size = NumberSequence.new(0.3, 0)
+	sparkle.LightEmission = 1
+	sparkle.Parent = statue.PrimaryPart
 end
 
 return TowerKit

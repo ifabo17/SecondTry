@@ -95,7 +95,7 @@ function BuildingKit.blockWord(parent: Instance, cf: CFrame, word: string, voxel
 						local w = (run - col + 1) * voxel
 						local cx = lx + (col - 1) * voxel + w / 2
 						part({ Name = "Letter", Size = Vector3.new(w, voxel, voxel * 0.9), CFrame = cf * CFrame.new(cx, y, voxel * 0.45), Color = face, CanCollide = false }).Parent = parent
-						part({ Name = "LetterInk", Size = Vector3.new(w + voxel * 0.5, voxel * 1.5, voxel * 0.5), CFrame = cf * CFrame.new(cx + voxel * 0.12, y - voxel * 0.12, -voxel * 0.1), Color = ink, CanCollide = false }).Parent = parent
+						part({ Name = "LetterInk", Size = Vector3.new(w + voxel * 0.3, voxel * 1.3, voxel * 0.5), CFrame = cf * CFrame.new(cx + voxel * 0.1, y - voxel * 0.1, -voxel * 0.1), Color = ink, CanCollide = false }).Parent = parent
 						col = run + 1
 					else
 						col += 1
