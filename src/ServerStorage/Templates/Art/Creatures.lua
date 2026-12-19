@@ -159,6 +159,90 @@ function Creatures.fridgeshark(cf: CFrame): Model
 	return m
 end
 
+-- Phase 3b placeholders for the three tower species (final art in Phase 3c). Same rig conventions:
+-- facing -Z, tagged parts animate (wingL, wingR, bulb, fan, head, key).
+
+-- Lampadino Gufetto: lightbulb owl. Glass bulb head with a glowing filament, screw-cap neck, wings.
+function Creatures.bulbowl(cf: CFrame): Model
+	local m, _ = rootModel("bulbowl", cf)
+	local function at(x: number, y: number, z: number): CFrame
+		return cf * CFrame.new(x, y, z)
+	end
+	Parts.ellipsoid(m, "Body", at(0, 1.0, 0), Vector3.new(1.7, 1.8, 1.5), "#8C6A4F")
+	Parts.ellipsoid(m, "Belly", at(0, 0.95, -0.45), Vector3.new(1.1, 1.3, 0.7), "#E9D3B0")
+	for _, sx in { -1, 1 } do
+		Parts.ellipsoid(m, "Foot", at(sx * 0.4, 0.12, -0.3), Vector3.new(0.5, 0.2, 0.6), "#FF8A3D")
+		tag(Parts.ellipsoid(m, "Wing", at(sx * 0.9, 1.1, 0.1), Vector3.new(0.4, 1.2, 1.0), "#6E513B"), if sx < 0 then "wingL" else "wingR")
+	end
+	for i, y in { 1.95, 2.1, 2.25 } do
+		Parts.cylinder(m, "Cap" .. i, at(0, y, 0), 0.14, 1.0 - i * 0.04, "#A8BCCB", "Y")
+	end
+	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF3B0", { Material = Enum.Material.Glass, Transparency = 0.35 }), "bulb")
+	tag(Parts.cylinder(m, "Filament", at(0, 2.95, 0), 0.7, 0.12, "#FFD35B", "X", { Material = Enum.Material.Neon }), "bulb")
+	eye(m, at(-0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
+	eye(m, at(0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
+	Parts.wedge(m, "Beak", at(0, 2.7, -0.8) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.25, 0.3, 0.3), "#FF8A3D")
+	m.Parent = nil
+	return m
+end
+
+-- Ventolino Pinguino: desk-fan penguin. Round body, caged fan for a face, stubby flippers.
+function Creatures.fanguin(cf: CFrame): Model
+	local m, _ = rootModel("fanguin", cf)
+	local function at(x: number, y: number, z: number): CFrame
+		return cf * CFrame.new(x, y, z)
+	end
+	Parts.ellipsoid(m, "Body", at(0, 1.3, 0), Vector3.new(1.9, 2.4, 1.7), "#2B3A55")
+	Parts.ellipsoid(m, "Belly", at(0, 1.2, -0.5), Vector3.new(1.3, 1.8, 0.8), "#F2F6FF")
+	for _, sx in { -1, 1 } do
+		Parts.ellipsoid(m, "Foot", at(sx * 0.45, 0.12, -0.35), Vector3.new(0.6, 0.2, 0.7), "#FFB347")
+		tag(Parts.ellipsoid(m, "Flipper", at(sx * 1.0, 1.3, 0), Vector3.new(0.25, 1.1, 0.6), "#2B3A55"), if sx < 0 then "wingL" else "wingR")
+	end
+	Parts.cylinder(m, "Cage", at(0, 2.75, -0.55), 0.25, 1.6, "#A8BCCB", "Z", { Transparency = 0.2 })
+	tag(Parts.cylinder(m, "Hub", at(0, 2.75, -0.72), 0.2, 0.4, "#FF5A4E", "Z"), "fan")
+	for i = 0, 2 do
+		local rot = CFrame.Angles(0, 0, i * 2 * math.pi / 3)
+		tag(Parts.block(m, "Blade", at(0, 2.75, -0.7) * rot * CFrame.new(0, 0.42, 0), Vector3.new(0.3, 0.7, 0.05), "#7FA8FF"), "fan")
+	end
+	for _, sx in { -1, 1 } do
+		eye(m, at(sx * 0.55, 3.35, -0.5), 0.36, "#FFFDF5", "#273C56")
+	end
+	Parts.wedge(m, "Beak", at(0, 2.2, -0.9) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.35, 0.25, 0.35), "#FFB347")
+	m.Parent = nil
+	return m
+end
+
+-- Bradipiano Lentissimo: sleepy sloth fused with a grand piano. Piano-lid body, keys, droopy head.
+function Creatures.slothpiano(cf: CFrame): Model
+	local m, _ = rootModel("slothpiano", cf)
+	local function at(x: number, y: number, z: number): CFrame
+		return cf * CFrame.new(x, y, z)
+	end
+	for _, sx in { -1, 1 } do
+		for _, sz in { -1, 1 } do
+			Parts.cylinder(m, "Leg", at(sx * 0.9, 0.45, sz * 0.7), 0.9, 0.25, "#1B1B22", "Y")
+		end
+	end
+	Parts.block(m, "Case", at(0, 1.25, 0.1), Vector3.new(2.4, 0.8, 2.0), "#1B1B22")
+	Parts.wedge(m, "Lid", at(0, 1.9, 0.35) * CFrame.Angles(0, math.rad(180), 0), Vector3.new(2.3, 0.5, 1.5), "#2A2A33")
+	Parts.block(m, "Keybed", at(0, 1.38, -1.0), Vector3.new(2.2, 0.15, 0.45), "#F5F1E6")
+	for i = 0, 4 do
+		local k = Parts.block(m, "Key", at(-0.8 + i * 0.4, 1.5, -1.05), Vector3.new(0.12, 0.08, 0.28), "#1B1B22")
+		if i == 2 then
+			tag(k, "key")
+		end
+	end
+	tag(Parts.ellipsoid(m, "Head", at(0, 2.35, -0.55), Vector3.new(1.3, 1.1, 1.1), "#B08A6A"), "head")
+	tag(Parts.ellipsoid(m, "Mask", at(0, 2.3, -1.0), Vector3.new(1.0, 0.65, 0.3), "#F3E3C8"), "head")
+	for _, sx in { -1, 1 } do
+		tag(Parts.ellipsoid(m, "EyePatch", at(sx * 0.27, 2.35, -1.1), Vector3.new(0.34, 0.2, 0.1), "#5A4030"), "head")
+		tag(Parts.cylinder(m, "Arm", at(sx * 0.75, 1.75, -0.95), 0.9, 0.22, "#B08A6A", "X"), "head")
+	end
+	tag(Parts.ball(m, "Nose", at(0, 2.2, -1.18), 0.18, "#3A2A20"), "head")
+	m.Parent = nil
+	return m
+end
+
 function Creatures.build(speciesId: string, cf: CFrame): Model
 	local builder = (Creatures :: any)[speciesId]
 	assert(builder, "unknown species " .. speciesId)

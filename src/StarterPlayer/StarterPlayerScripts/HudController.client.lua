@@ -106,7 +106,7 @@ local track = bar(progress, UDim2.fromOffset(0, 0), UDim2.fromOffset(300, 34), C
 local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0, ZIndex = 2 }, track)
 make("UICorner", { CornerRadius = UDim.new(1, 0) }, fill)
 make("UIGradient", { Color = ColorSequence.new(Color3.fromHex("#5BFF6B"), Color3.fromHex("#FFD24A")) }, fill)
-local labText = text(track, { Size = UDim2.fromScale(1, 1), Text = "LAB 0/15", ZIndex = 3 })
+local labText = text(track, { Size = UDim2.fromScale(1, 1), Text = "LAB 0/" .. Upgrades.count, ZIndex = 3 })
 local objective = text(progress, { Position = UDim2.fromOffset(-40, 40), Size = UDim2.fromOffset(380, 30), Text = "", Font = SMALL, TextColor3 = Color3.fromHex("#FFF6D6") })
 
 -- Popping toast, upper middle.

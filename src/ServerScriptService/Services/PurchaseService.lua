@@ -48,7 +48,7 @@ function PurchaseService.tryPurchase(player: Player, plot: any, upgradeId: strin
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not root or not humanoid or humanoid.Health <= 0 or horizontalDistance(root.Position, pad.Position) > Config.PAD_VALIDATION_RADIUS then
+	if not root or not humanoid or humanoid.Health <= 0 or horizontalDistance(root.Position, pad.Position) > Config.PAD_VALIDATION_RADIUS or math.abs(root.Position.Y - pad.Position.Y) > Config.PAD_VALIDATION_HEIGHT then
 		return false
 	end
 	-- 7. duplicate / race guard (checked before money so spam never reaches the wallet)

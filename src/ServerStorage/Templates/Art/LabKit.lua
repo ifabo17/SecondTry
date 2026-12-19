@@ -16,6 +16,9 @@ local SPECIES = {
 	toastobot = { body = "#E3A94B", accent = "#C9873A", glow = "#FFD35B" },
 	melongator = { body = "#5DBB5A", accent = "#FF8B9E", glow = "#B3F06D" },
 	fridgeshark = { body = "#DDEEF8", accent = "#A8D8F0", glow = "#41E6F1" },
+	bulbowl = { body = "#F3D36B", accent = "#8C6A4F", glow = "#FFF3B0" },
+	fanguin = { body = "#7FA8FF", accent = "#2B3A55", glow = "#E8F1FF" },
+	slothpiano = { body = "#B08A6A", accent = "#1B1B22", glow = "#F3E3C8" },
 }
 
 local function solid(p: BasePart): BasePart
@@ -116,10 +119,10 @@ function LabKit.chamber(cf: CFrame, speciesId: string): Model
 	return m
 end
 
--- Scanner gate straddling the belt. Level 1 cyan, level 2 purple with extra rings.
+-- Scanner gate straddling the belt. Level 1 cyan, level 2 purple with extra rings, level 3 gold.
 function LabKit.amplifier(cf: CFrame, level: number): Model
 	local m = Instance.new("Model")
-	local body = if level >= 2 then Theme.purple else "#3FB8C8"
+	local body = if level >= 3 then "#F2C230" elseif level >= 2 then Theme.purple else "#3FB8C8"
 	local function at(x: number, y: number, z: number): CFrame
 		return cf * CFrame.new(x, y, z)
 	end

@@ -108,6 +108,41 @@ local function pose(e: Entry, t: number): (CFrame, (string, CFrame) -> CFrame)
 			end
 			return rel
 		end
+	elseif e.species == "bulbowl" then
+		local loop = t % 3.2
+		local flicker = loop > 2.6 and (math.floor(loop * 20) % 2 == 0)
+		local body = CFrame.new(0, 0.05 * wave(t, 1.6), 0)
+		return body, function(tag, rel)
+			if tag == "wingL" or tag == "wingR" then
+				local s = if tag == "wingL" then -1 else 1
+				return around(Vector3.new(s * 0.75, 1.5, 0.1), CFrame.Angles(0, 0, s * 0.3 * math.abs(wave(t, 0.7)))) * rel
+			elseif tag == "bulb" then
+				return CFrame.new(0, if flicker then 0.06 else 0, 0) * around(Vector3.new(0, 2.2, 0), CFrame.Angles(0, 0, 0.12 * wave(t, 2.4))) * rel
+			end
+			return rel
+		end
+	elseif e.species == "fanguin" then
+		local body = CFrame.Angles(0, 0, 0.1 * wave(t, 1.0)) -- waddle
+		return body, function(tag, rel)
+			if tag == "fan" then
+				return around(Vector3.new(0, 2.75, -0.7), CFrame.Angles(0, 0, t * 9)) * rel
+			elseif tag == "wingL" or tag == "wingR" then
+				local s = if tag == "wingL" then -1 else 1
+				return around(Vector3.new(s * 0.9, 1.8, 0), CFrame.Angles(0, 0, s * 0.25 * math.abs(wave(t, 1.0)))) * rel
+			end
+			return rel
+		end
+	elseif e.species == "slothpiano" then
+		local loop = t % 6
+		local press = if loop > 4.8 then math.sin((loop - 4.8) / 1.2 * math.pi) else 0
+		return CFrame.new(), function(tag, rel)
+			if tag == "head" then
+				return around(Vector3.new(0, 1.9, -0.5), CFrame.Angles(0.15 * wave(t, 5) - 0.1, 0, 0)) * rel
+			elseif tag == "key" then
+				return CFrame.new(0, -0.05 * press, 0) * rel
+			end
+			return rel
+		end
 	else -- fridgeshark
 		local body = CFrame.Angles(0, 0, 0.05 * wave(t, 2.4))
 		return body, function(tag, rel)

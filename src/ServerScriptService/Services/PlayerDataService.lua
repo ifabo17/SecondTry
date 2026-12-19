@@ -13,6 +13,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Upgrades = require(Shared.UpgradeDefinitions)
 local Config = require(Shared.GameConfig)
+local SaveMigration = require(Shared.SaveMigration)
 
 export type Profile = {
 	schemaVersion: number,
@@ -69,15 +70,17 @@ end
 -- Validation
 ---------------------------------------------------------------------------------------------------
 local function default(): Profile
-	return { schemaVersion = 1, cash = 0, pendingCash = 0, purchases = {}, tutorialComplete = false }
+	return { schemaVersion = Config.SCHEMA_VERSION, cash = 0, pendingCash = 0, purchases = {}, tutorialComplete = false }
 end
 
 -- Clamp numbers, drop unknown IDs and any purchase whose prerequisites are missing.
+-- Older schemas are migrated first (SaveMigration), so their IDs are not dropped as unknown.
 local function sanitize(p: any): Profile
 	local clean = default()
 	if typeof(p) ~= "table" then
 		return clean
 	end
+	p = SaveMigration.migrate(p)
 	local function amount(v: any): number
 		return if typeof(v) == "number" and v >= 0 and v == v then math.min(math.floor(v), Config.MAX_BALANCE) else 0
 	end
@@ -88,7 +91,7 @@ local function sanitize(p: any): Profile
 	for _, u in Upgrades.list do -- definition order, so prerequisites are checked first
 		if stored[u.id] == true then
 			local ok = true
-			for _, req in u.prereqs do
+			for _, req in if SaveMigration.GRANDFATHERED[u.id] then {} else u.prereqs do
 				if not clean.purchases[req] then
 					ok = false
 				end

@@ -71,6 +71,36 @@ local function moveCapsule(c: Capsule, to: Vector3, seconds: number, style: Enum
 	return t
 end
 
+local function hasPurchased(name: string): boolean
+	local plots = workspace:FindFirstChild("ActivePlots")
+	local plot = plotName and plots and plots:FindFirstChild(plotName)
+	local purchased = plot and plot:FindFirstChild("Purchased")
+	return purchased ~= nil and purchased:FindFirstChild(name) ~= nil
+end
+
+-- Route: chute -> own floor's belt -> belt end. Upper floors then drop through their tube onto the belt
+-- below (floor 3 tube comes with the slab, floor 2 tube is the Drop Tube button) and continue down.
+local function route(cf: CFrame, floor: number, z: number): { { pos: Vector3, speed: number? } }
+	local points = {}
+	local f, entryZ = floor, z
+	while true do
+		local y = Layout.y(f)
+		local belt = Layout.belts[f]
+		table.insert(points, { pos = at(cf, Layout.conveyorX, y + 1.7, entryZ) })
+		table.insert(points, { pos = at(cf, Layout.conveyorX, y + 1.7, belt.to), speed = BELT_SPEED })
+		local tubeZ = belt.to + 2
+		local hasTube = if f == 3 then true elseif f == 2 then hasPurchased("DropTube") else false
+		if f == 1 or not hasTube then
+			break
+		end
+		table.insert(points, { pos = at(cf, Layout.conveyorX, y + 1.7, tubeZ), speed = BELT_SPEED })
+		f -= 1
+		entryZ = tubeZ
+		table.insert(points, { pos = at(cf, Layout.conveyorX, Layout.y(f) + 1.7, entryZ), speed = 28 })
+	end
+	return points
+end
+
 local function spawnCapsule(machineId: string)
 	local cf = floorCFrame()
 	local def = Machines.byId[machineId]
@@ -82,19 +112,27 @@ local function spawnCapsule(machineId: string)
 	local species = Creatures[def.speciesId]
 	c.shell.Color = Theme.hex(species.capsuleShell)
 	c.core.Color = Theme.hex(species.capsuleCore)
-	local start = at(cf, pos.X + OUTPUT_X, 2.2, pos.Y)
-	local onBelt = at(cf, Layout.conveyorX, 1.7, pos.Y)
-	local finish = at(cf, Layout.conveyorX, 1.7, Layout.conveyorZ.to)
+	local start = at(cf, pos.X + OUTPUT_X, Layout.y(pos.Y) + 2.2, pos.Z)
 	c.shell.Position, c.core.Position = start, start
 	c.shell.Parent, c.core.Parent = container, container
 	active += 1
-	moveCapsule(c, onBelt, 0.35, Enum.EasingStyle.Quad).Completed:Once(function()
-		moveCapsule(c, finish, (finish - onBelt).Magnitude / BELT_SPEED, Enum.EasingStyle.Linear).Completed:Once(function()
+	local points = route(cf, pos.Y, pos.Z)
+	local i = 0
+	local function nextLeg()
+		i += 1
+		local p = points[i]
+		if not p then
 			c.shell.Parent, c.core.Parent = nil, nil
 			active -= 1
 			table.insert(pool, c)
-		end)
-	end)
+			return
+		end
+		local from = c.shell.Position
+		local seconds = if p.speed then math.max((p.pos - from).Magnitude / p.speed, 0.05) else 0.35
+		local style = if p.speed then Enum.EasingStyle.Linear else Enum.EasingStyle.Quad
+		moveCapsule(c, p.pos, seconds, style).Completed:Once(nextLeg)
+	end
+	nextLeg()
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -118,7 +156,7 @@ RunService.RenderStepped:Connect(function(dt)
 	local cf = floorCFrame()
 	local plots = workspace:FindFirstChild("ActivePlots")
 	local plot = plotName and plots and plots:FindFirstChild(plotName)
-	local belt = plot and plot:FindFirstChild("Conveyor", true)
+	local belt = plot and plot:FindFirstChild("Static") and (plot :: any).Static:FindFirstChild("Conveyor", true)
 	local running = cf ~= nil and belt ~= nil and (belt :: Instance):GetAttribute("Active") == true
 	local len = Layout.conveyorZ.to - Layout.conveyorZ.from
 	local count = math.floor(len / SLAT_SPACING)

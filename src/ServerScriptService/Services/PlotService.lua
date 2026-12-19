@@ -12,6 +12,7 @@ local Layout = require(Shared.PlotLayout)
 local Theme = require(Shared.ThemeConfig)
 local PlotBuilder = require(ServerStorage.Templates.PlotBuilder)
 local BuildingKit = require(ServerStorage.Templates.BuildingKit)
+local TowerKit = require(ServerStorage.Templates.TowerKit)
 
 local PlotService = {}
 local S: any
@@ -38,7 +39,7 @@ function PlotService.applyUpgrade(plot, upgradeId: string, _animate: boolean)
 		end
 		PlotBuilder.setConveyorActive(plot, true)
 	elseif def.effect == "multiplier" and def.value then
-		local level = if def.value >= 1.5 then 2 else 1
+		local level = def.tier or 1
 		local existing = plot.purchasedFolder:FindFirstChild("Amplifier")
 		if not existing or (existing:GetAttribute("Level") or 0) < level then
 			BuildingKit.amplifier(plot, level)
@@ -46,7 +47,7 @@ function PlotService.applyUpgrade(plot, upgradeId: string, _animate: boolean)
 	elseif def.effect == "chamber" and def.target then
 		BuildingKit.chamber(plot, def.target)
 	elseif def.effect == "decor" and def.target then
-		local builder = (BuildingKit :: any)[def.target]
+		local builder = (BuildingKit :: any)[def.target] or (TowerKit :: any)[def.target]
 		if builder then
 			builder(plot)
 		else
@@ -68,7 +69,7 @@ function PlotService.updateCompletion(plot, celebrate: boolean)
 		return
 	end
 	local complete = Rules.isComplete(profile.purchases)
-	plot.signLabel.Text = owner.DisplayName .. "'s Research Lab" .. (if complete then "  15/15" else "")
+	plot.signLabel.Text = owner.DisplayName .. "'s Research Lab" .. (if complete then ("  %d/%d"):format(Upgrades.count, Upgrades.count) else "")
 	if complete then
 		-- Time is shown only when the whole lab was built in this session from an empty profile.
 		local timeText = if plot.startedFresh then formatDuration(math.floor(os.clock() - plot.claimedAt)) else nil

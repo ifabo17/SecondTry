@@ -131,14 +131,7 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 	sg.Face = Enum.NormalId.Front
 	sg.LightInfluence = 0
 	sg.PixelsPerStud = 40
-	local signLabel = Instance.new("TextLabel")
-	signLabel.Size = UDim2.fromScale(1, 1)
-	signLabel.BackgroundTransparency = 1
-	signLabel.TextColor3 = Color3.new(1, 1, 1)
-	signLabel.TextScaled = true
-	signLabel.Font = Theme.font
-	signLabel.Text = "Available Lab"
-	signLabel.Parent = sg
+	local signLabel = outlined(sg, "Available Lab", Color3.new(1, 1, 1), UDim2.fromScale(0.04, 0.1), UDim2.fromScale(0.92, 0.8))
 	sg.Parent = sign
 
 	local claimPad, claimLabel = makePad(PlotBuilder.at(cf, Layout.claimPad.X, 0.2, Layout.claimPad.Y), Layout.claimPadSize, Theme.amber, "CLAIM LAB", "FREE", padFolder, "ClaimPad")
@@ -153,7 +146,7 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 		local pos = Layout.pads[u.id]
 		if Config.ENABLED_UPGRADES[u.id] and pos then
 			local priceText = if u.cost == 0 then "FREE" else formatCash(u.cost)
-			local pad, label = makePad(PlotBuilder.at(cf, pos.X, 0.2, pos.Y), Layout.padSize, Theme.green, u.padLabel, priceText, padFolder, "Pad_" .. u.id)
+			local pad, label = makePad(PlotBuilder.at(cf, pos.X, Layout.y(pos.Y) + 0.2, pos.Z), Layout.padSize, Theme.green, u.padLabel, priceText, padFolder, "Pad_" .. u.id)
 			pad.Parent = nil -- revealed by PlotService.refreshPads
 			pads[u.id] = pad
 			padLabels[u.id] = label
@@ -182,7 +175,7 @@ end
 function PlotBuilder.buildMachine(plot, machineId: string): Model
 	local def = Machines.byId[machineId]
 	local pos = Layout.machines[machineId]
-	local m = LabKit.machine(PlotBuilder.at(plot.cframe, pos.X, 0, pos.Y), def.speciesId, def.mark)
+	local m = LabKit.machine(PlotBuilder.at(plot.cframe, pos.X, Layout.y(pos.Y), pos.Z), def.speciesId, def.mark)
 	m.Name = machineId
 	m:SetAttribute("MachineId", machineId)
 	m:SetAttribute("SpeciesId", def.speciesId)

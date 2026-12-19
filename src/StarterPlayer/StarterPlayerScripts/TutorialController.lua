@@ -19,18 +19,25 @@ function TutorialController.objective(state: any, _lastFeedback: string?): strin
 	for _, id in state.purchased do
 		owned[id] = true
 	end
-	if not owned.P01 then
+	if not owned.T01 then
 		return "Start your first machine"
 	end
 	if state.purchasedCount >= state.total then
 		return "Laboratory Complete!"
 	end
-	local cheapest = math.huge
+	local cheapest, target = math.huge, nil
 	for _, id in state.available do
-		cheapest = math.min(cheapest, Upgrades.byId[id].cost)
+		local cost = Upgrades.byId[id].cost
+		if cost < cheapest then
+			cheapest, target = cost, Upgrades.byId[id]
+		end
 	end
-	if state.cash >= cheapest then
-		return if owned.P02 then "Upgrade your lab" else "Buy another machine"
+	if not owned.T03 and state.cash >= cheapest then
+		return "Buy another machine"
+	end
+	if target and state.cash >= cheapest then
+		local where = if target.floor >= 4 then " on the Roof" elseif target.floor > 1 then (" on Floor %d"):format(target.floor) else ""
+		return "Buy " .. target.padLabel .. where
 	end
 	if state.pending > 0 and state.cash + state.pending >= cheapest then
 		return "Collect your cash"

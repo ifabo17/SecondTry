@@ -1,6 +1,18 @@
 # Plan
 
-Status: **Phase 3 slice delivered 2026-12-19 — CEO review; polish round pending.**
+Status: **Phase 3b (gray-box Research Tower) in progress, 2026-12-19.** Tower spec v2 approved (docs/TOWER_SPEC.md); it supersedes master spec §2, §4, §5 and §11 counts.
+
+## Phase 3b — Gray-box Research Tower (approved 2026-12-19)
+| Task | State |
+|---|---|
+| Configs: 60 buttons T01–T60, machines D1–D12, 6 species, 3 amplifier tiers | Done |
+| PlotLayout: 3 storeys + roof, switchback stairs, slab holes | Done |
+| TowerKit gray-box builders for every new button; 3 placeholder creatures | Done |
+| Entrance sign rebuilt from block letters + marquee bulbs (CEO: old one "looked AI") | Done |
+| Save migration schema 1 → 2 (P IDs → T IDs) | Done, unit-tested |
+| Offline tests + timing sim | 310/310 PASS, 52.8 min simulated |
+| Studio sync, walk test, build-all test, screenshots | Pending |
+
 
 ## Phase 0 — Setup and planning (spec §11)
 | Task | State |
