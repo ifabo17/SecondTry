@@ -72,40 +72,51 @@ function Creatures.toastobot(cf: CFrame): Model
 	return m
 end
 
--- Angurino Snappalino: sleepy watermelon baby croc.
+-- Angurino Snappalino: sleepy watermelon turtle (D13). Half-melon shell with a red flesh rim and seeds,
+-- stubby legs, a snappy grin. Tags kept from the croc rig: lids, tail.
 function Creatures.melongator(cf: CFrame): Model
 	local m, _ = rootModel("melongator", cf)
 	local function at(x: number, y: number, z: number): CFrame
 		return cf * CFrame.new(x, y, z)
 	end
-	local bodyC, bodyS = Vector3.new(0, 1.15, 0.3), Vector3.new(1.8, 1.7, 2.4)
-	Parts.ellipsoid(m, "Body", at(bodyC.X, bodyC.Y, bodyC.Z), bodyS, "#75CC65")
-	for _, dz in { -0.75, -0.28, 0.2, 0.68 } do -- dark rind bands around the girth
-		local k = math.sqrt(1 - (dz / (bodyS.Z / 2)) ^ 2)
-		Parts.ellipsoid(m, "Stripe", at(0, bodyC.Y, bodyC.Z + dz), Vector3.new(bodyS.X * k + 0.05, bodyS.Y * k + 0.05, 0.22), "#319953")
-	end
-	-- feet
+	-- legs first so the shell overlaps them
 	for _, sx in { -1, 1 } do
-		for _, z in { -0.45, 0.95 } do
-			Parts.ellipsoid(m, "Foot", at(sx * 0.62, 0.2, z), Vector3.new(0.45, 0.4, 0.55), "#319953")
-			Parts.ellipsoid(m, "Pad", at(sx * 0.62, 0.05, z - 0.12), Vector3.new(0.32, 0.1, 0.3), "#FF8B9E")
+		for _, z in { -0.75, 0.75 } do
+			Parts.cylinder(m, "Leg", at(sx * 0.82, 0.32, z), 0.55, 0.5, "#8FD14F", "Y")
+			Parts.ellipsoid(m, "Foot", at(sx * 0.86, 0.1, z - 0.08), Vector3.new(0.55, 0.22, 0.62), "#7BC043")
+			Parts.ellipsoid(m, "Pad", at(sx * 0.86, 0.02, z - 0.18), Vector3.new(0.3, 0.06, 0.26), "#FF8B9E")
 		end
 	end
-	-- head, snout, eyes with sleepy lids, grin, cheek
-	Parts.ellipsoid(m, "Head", at(0, 1.25, -1.0), Vector3.new(1.15, 0.95, 1.05), "#8FD14F")
-	Parts.ellipsoid(m, "Snout", at(0, 1.05, -1.6), Vector3.new(0.95, 0.5, 0.95), "#B3F06D")
-	for _, sx in { -1, 1 } do
-		Parts.ball(m, "Nostril", at(sx * 0.16, 1.3, -1.95), 0.1, "#173A34")
-		eye(m, at(sx * 0.3, 1.66, -1.18), 0.46, "#FFFFFF", "#173A34")
-		tag(Parts.ellipsoid(m, "Lid", at(sx * 0.3, 1.78, -1.2), Vector3.new(0.5, 0.28, 0.5), "#8FD14F"), "lids")
-		Parts.ellipsoid(m, "Cheek", at(sx * 0.56, 1.12, -1.15), Vector3.new(0.06, 0.26, 0.32), "#FF8B9E")
+	-- shell: flesh rim, white rind line, green dome with dark stripes
+	Parts.ellipsoid(m, "Flesh", at(0, 0.82, 0.05), Vector3.new(2.45, 0.4, 2.85), "#FF5A6E")
+	for i = 0, 9 do
+		local a = i / 10 * 2 * math.pi
+		Parts.ellipsoid(m, "Seed", at(math.cos(a) * 1.13, 0.86, 0.05 + math.sin(a) * 1.33), Vector3.new(0.12, 0.08, 0.2), "#1E1E24")
 	end
-	Parts.cylinder(m, "Grin", at(0, 0.9, -1.72), 0.7, 0.07, "#173A34", "X")
-	-- tail and curled stem
-	tag(Parts.ellipsoid(m, "Tail", at(0, 0.75, 1.65), Vector3.new(0.4, 0.32, 0.9), "#319953"), "tail")
-	Parts.cylinder(m, "Stem", at(0, 2.12, 0.55), 0.35, 0.12, "#4E8A2E", "Y")
-	Parts.cylinder(m, "StemCurl", at(0.12, 2.3, 0.55), 0.3, 0.1, "#4E8A2E", "X")
-	Parts.ball(m, "StemTip", at(0.28, 2.38, 0.55), 0.14, "#4E8A2E")
+	Parts.ellipsoid(m, "Rind", at(0, 1.0, 0.05), Vector3.new(2.3, 0.25, 2.7), "#F4F7E8")
+	local domeC, domeS = Vector3.new(0, 1.15, 0.05), Vector3.new(2.2, 1.6, 2.6)
+	Parts.ellipsoid(m, "Shell", at(domeC.X, domeC.Y, domeC.Z), domeS, "#4FB34F")
+	for _, dx in { -0.75, -0.25, 0.25, 0.75 } do -- stripes running front to back over the dome
+		local k = math.sqrt(1 - (dx / (domeS.X / 2)) ^ 2)
+		Parts.ellipsoid(m, "Stripe", at(dx, domeC.Y, domeC.Z), Vector3.new(0.2, domeS.Y * k + 0.04, domeS.Z * k + 0.04), "#2C8A45")
+	end
+	-- head on a short neck, poking out the front
+	Parts.ellipsoid(m, "Neck", at(0, 0.85, -1.25), Vector3.new(0.6, 0.55, 0.7), "#8FD14F")
+	Parts.ellipsoid(m, "Head", at(0, 1.05, -1.65), Vector3.new(1.0, 0.85, 0.95), "#8FD14F")
+	Parts.ellipsoid(m, "Snout", at(0, 0.92, -2.05), Vector3.new(0.8, 0.45, 0.55), "#B3F06D")
+	for _, sx in { -1, 1 } do
+		Parts.ball(m, "Nostril", at(sx * 0.13, 1.08, -2.3), 0.08, "#173A34")
+		eye(m, at(sx * 0.26, 1.35, -1.95), 0.4, "#FFFFFF", "#173A34")
+		tag(Parts.ellipsoid(m, "Lid", at(sx * 0.26, 1.46, -1.97), Vector3.new(0.44, 0.24, 0.44), "#8FD14F"), "lids")
+		Parts.ellipsoid(m, "Cheek", at(sx * 0.46, 0.98, -1.85), Vector3.new(0.06, 0.22, 0.28), "#FF8B9E")
+	end
+	Parts.cylinder(m, "Grin", at(0, 0.8, -2.24), 0.55, 0.07, "#173A34", "X")
+	Parts.block(m, "Tooth", at(0.12, 0.74, -2.27), Vector3.new(0.1, 0.1, 0.04), "#FFFFFF")
+	-- tail and the melon stem on top
+	tag(Parts.ellipsoid(m, "Tail", at(0, 0.6, 1.5), Vector3.new(0.3, 0.25, 0.55), "#8FD14F"), "tail")
+	Parts.cylinder(m, "Stem", at(0, 2.05, 0.05), 0.35, 0.12, "#4E8A2E", "Y")
+	Parts.cylinder(m, "StemCurl", at(0.12, 2.22, 0.05), 0.3, 0.1, "#4E8A2E", "X")
+	Parts.ellipsoid(m, "Leaf", at(-0.3, 2.15, 0.05) * CFrame.Angles(0, 0, math.rad(25)), Vector3.new(0.5, 0.08, 0.3), "#5FBF3F")
 	m.Parent = nil
 	return m
 end
@@ -182,6 +193,14 @@ function Creatures.bulbowl(cf: CFrame): Model
 	eye(m, at(-0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
 	eye(m, at(0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
 	Parts.wedge(m, "Beak", at(0, 2.7, -0.8) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.25, 0.3, 0.3), "#FF8A3D")
+	for _, sx in { -1, 1 } do -- owl ear tufts on the bulb
+		Parts.wedge(m, "Tuft", at(sx * 0.45, 3.85, 0) * CFrame.Angles(0, 0, sx * math.rad(-20)), Vector3.new(0.12, 0.5, 0.35), "#6E513B")
+	end
+	local glow = Instance.new("PointLight")
+	glow.Color = Color3.fromHex("#FFE27A")
+	glow.Range = 8
+	glow.Brightness = 1.2
+	glow.Parent = m:FindFirstChild("Filament")
 	m.Parent = nil
 	return m
 end
@@ -208,6 +227,11 @@ function Creatures.fanguin(cf: CFrame): Model
 		eye(m, at(sx * 0.55, 3.35, -0.5), 0.36, "#FFFDF5", "#273C56")
 	end
 	Parts.wedge(m, "Beak", at(0, 2.2, -0.9) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.35, 0.25, 0.35), "#FFB347")
+	for i, color in { "#5BFF6B", "#FFD35B", "#FF5A4E" } do -- speed buttons on the belly
+		Parts.cylinder(m, "SpeedButton", at(-0.3 + (i - 1) * 0.3, 0.9, -0.88), 0.1, 0.18, color, "Z")
+	end
+	Parts.cylinder(m, "Cord", at(0, 0.25, 1.1), 0.9, 0.1, "#1B1B22", "Z")
+	Parts.block(m, "Plug", at(0, 0.25, 1.6), Vector3.new(0.3, 0.2, 0.25), "#E8F1FF")
 	m.Parent = nil
 	return m
 end
@@ -239,6 +263,12 @@ function Creatures.slothpiano(cf: CFrame): Model
 		tag(Parts.cylinder(m, "Arm", at(sx * 0.75, 1.75, -0.95), 0.9, 0.22, "#B08A6A", "X"), "head")
 	end
 	tag(Parts.ball(m, "Nose", at(0, 2.2, -1.18), 0.18, "#3A2A20"), "head")
+	for _, sx in { -1, 1 } do
+		tag(Parts.cylinder(m, "SleepyEye", at(sx * 0.27, 2.36, -1.16), 0.2, 0.05, "#1B1B22", "X"), "head")
+		for c = -1, 1 do
+			Parts.block(m, "Claw", at(sx * 0.75 + c * 0.08, 1.55, -1.3), Vector3.new(0.05, 0.05, 0.22), "#F3E3C8")
+		end
+	end
 	m.Parent = nil
 	return m
 end

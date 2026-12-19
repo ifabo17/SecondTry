@@ -436,13 +436,24 @@ end
 function TowerKit.Satellite(plot)
 	local m = model(plot, "Satellite")
 	local y = Y(4)
-	cylinder(plot, m, -28, y, 2, 3, 0.8, Theme.navy)
-	local dish = part({ Size = Vector3.new(5, 5, 1.2), CFrame = at(plot.cframe, -28, y + 4.5, 2) * CFrame.Angles(math.rad(-35), math.rad(30), 0), Color = Theme.white })
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Sphere
-	mesh.Parent = dish
-	dish.Parent = m
-	ball(plot, m, -28, y + 6.2, 3.4, 0.6, Theme.coral, { Material = Enum.Material.Neon })
+	box(plot, m, -30, 0, -26, 4, y, 0.6, nil, solid({ Color = Theme.navy }))
+	cylinder(plot, m, -28, y + 0.6, 2, 3.2, 0.8, Theme.metalBlue)
+	local tilt = at(plot.cframe, -28, y + 5, 2) * CFrame.Angles(math.rad(35), math.rad(30), 0) -- dish faces up and toward the front
+	local function disc(name: string, d: number, depth: number, offset: number, color: Color3)
+		local p = part({ Name = name, Shape = Enum.PartType.Cylinder, Size = Vector3.new(depth, d, d), CFrame = tilt * CFrame.new(0, 0, offset) * CFrame.Angles(0, math.rad(90), 0), Color = color, CanCollide = false })
+		p.Parent = m
+	end
+	disc("DishBack", 6.4, 0.3, -0.35, Theme.metalBlue)
+	disc("Dish", 6, 0.3, -0.15, Theme.white)
+	disc("DishInner", 3.6, 0.3, 0.0, Color3.fromHex("#DCE6F2"))
+	for _, a in { 0, 120, 240 } do -- three struts to the feed horn
+		local r = math.rad(a)
+		local strut = part({ Name = "Strut", Size = Vector3.new(0.18, 0.18, 3.4), Color = Theme.navy, CanCollide = false })
+		strut.CFrame = tilt * CFrame.new(math.cos(r) * 1.4, math.sin(r) * 1.4, 1.5) * CFrame.Angles(math.sin(r) * 0.4, -math.cos(r) * 0.4, 0)
+		strut.Parent = m
+	end
+	local horn = part({ Name = "Horn", Shape = Enum.PartType.Ball, Size = Vector3.new(0.8, 0.8, 0.8), CFrame = tilt * CFrame.new(0, 0, 3), Color = Theme.coral, Material = Enum.Material.Neon, CanCollide = false })
+	horn.Parent = m
 end
 
 function TowerKit.Telescope(plot)
@@ -471,24 +482,25 @@ function TowerKit.NeonSign(plot)
 	for _, x in { -18, 18 } do
 		box(plot, m, x, -HZ + 1.5, x, -HZ + 1.5, y, 8, 1, solid({ Color = Theme.navy }))
 	end
-	local cf = at(plot.cframe, 0, y + 11, -HZ + 1.5)
-	part({ Name = "BoardBack", Size = Vector3.new(45, 12, 0.6), CFrame = cf * CFrame.new(0, 0, -0.8), Color = INK }).Parent = m
-	part({ Name = "Board", Size = Vector3.new(44, 11, 0.6), CFrame = cf * CFrame.new(0, 0, -0.5), Color = Color3.fromHex("#2B4C8C") }).Parent = m
+	local cf = at(plot.cframe, 0, y + 12.5, -HZ + 1.5)
+	part({ Name = "BoardBack", Size = Vector3.new(46, 15, 0.6), CFrame = cf * CFrame.new(0, 0, -0.8), Color = INK }).Parent = m
+	part({ Name = "Board", Size = Vector3.new(45, 14, 0.6), CFrame = cf * CFrame.new(0, 0, -0.5), Color = Color3.fromHex("#2B4C8C") }).Parent = m
 	-- Solid letters (neon bled the gaps shut and made them unreadable); the glow comes from bulbs.
-	BuildingKit.blockWord(m, cf * CFrame.new(0, 2.3, 0), "BRAINROT", 0.8, Theme.amber, INK)
-	BuildingKit.blockWord(m, cf * CFrame.new(0, -2.9, 0), "LAB", 0.6, Color3.new(1, 1, 1), INK)
+	-- Bulbs sit in a frame clear of the letters (they used to cover the top and bottom rows).
+	BuildingKit.blockWord(m, cf * CFrame.new(0, 2.6, 0), "BRAINROT", 0.8, Theme.amber, INK)
+	BuildingKit.blockWord(m, cf * CFrame.new(0, -3.4, 0), "LAB", 0.6, Color3.new(1, 1, 1), INK)
 	local i = 0
 	local function bulb(x: number, y: number)
 		i += 1
 		part({ Name = "Bulb", Shape = Enum.PartType.Ball, Size = Vector3.new(0.9, 0.9, 0.9), CFrame = cf * CFrame.new(x, y, 0), Color = if i % 2 == 0 then Theme.amber else Color3.fromHex("#FFF3D6"), Material = Enum.Material.Neon, CanCollide = false }).Parent = m
 	end
-	for x = -21, 21.01, 2 do
-		bulb(x, 5)
-		bulb(x, -5)
+	for x = -21.5, 21.51, 2.15 do
+		bulb(x, 6.5)
+		bulb(x, -6.5)
 	end
-	for y = -3, 3.01, 2 do
-		bulb(-21, y)
-		bulb(21, y)
+	for y = -4.3, 4.31, 2.15 do
+		bulb(-21.5, y)
+		bulb(21.5, y)
 	end
 end
 
@@ -505,9 +517,10 @@ end
 function TowerKit.GoldenStatue(plot)
 	local m = model(plot, "GoldenStatue")
 	local y = Y(4)
-	local GOLD = Color3.fromHex("#F2C230")
+	local GOLD = Color3.fromHex("#C9971C") -- darker base + metal + reflectance reads as gold, not yellow
+	local SHINE = Color3.fromHex("#FFE08A")
 	box(plot, m, 9.5, -8.5, 18.5, 0.5, y, 2, nil, solid({ Color = Theme.navy }))
-	box(plot, m, 9.9, -8.1, 18.1, 0.1, y + 2, 0.3, nil, { Color = GOLD, Material = Enum.Material.Foil })
+	box(plot, m, 9.9, -8.1, 18.1, 0.1, y + 2, 0.3, nil, { Color = GOLD, Material = Enum.Material.Metal, Reflectance = 0.3 })
 	local statue = Creatures.build("toastobot", at(plot.cframe, 14, y + 2.3, -4) * CFrame.Angles(0, math.pi, 0))
 	statue:SetAttribute("CreatureId", nil) -- a statue: the creature animator must not pick it up
 	statue.Name = "Statue"
@@ -515,19 +528,20 @@ function TowerKit.GoldenStatue(plot)
 	for _, d in statue:GetDescendants() do
 		if d:IsA("BasePart") and d.Transparency < 1 then
 			local dark = d.Name == "Pupil" or d.Name == "Mouth" or d.Name == "Slot"
-			d.Color = if dark then INK else GOLD
-			d.Material = if dark then Enum.Material.SmoothPlastic else Enum.Material.Foil
-			d.Reflectance = if dark then 0 else 0.2
+			local bright = d.Name == "AntennaBulb" or d.Name == "Face"
+			d.Color = if dark then INK elseif bright then SHINE else GOLD
+			d.Material = if dark then Enum.Material.SmoothPlastic elseif d.Name == "AntennaBulb" then Enum.Material.Neon else Enum.Material.Metal
+			d.Reflectance = if dark then 0 else 0.35
 		end
 	end
 	statue.Parent = m
 	local glow = Instance.new("PointLight")
-	glow.Color = GOLD
+	glow.Color = SHINE
 	glow.Range = 18
 	glow.Brightness = 1.5
 	glow.Parent = statue.PrimaryPart
 	local sparkle = Instance.new("ParticleEmitter")
-	sparkle.Color = ColorSequence.new(GOLD)
+	sparkle.Color = ColorSequence.new(SHINE)
 	sparkle.Rate = 4
 	sparkle.Lifetime = NumberRange.new(1, 1.6)
 	sparkle.Speed = NumberRange.new(1, 2)

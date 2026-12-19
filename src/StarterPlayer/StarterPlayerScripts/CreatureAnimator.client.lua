@@ -17,6 +17,7 @@ type Entry = {
 	frost: ParticleEmitter?,
 	phase: number,
 	lastFrost: number,
+	scale: number,
 }
 
 local entries: { [Model]: Entry } = {}
@@ -36,6 +37,7 @@ local function register(model: Model)
 		frost = model:FindFirstChild("Frost", true) :: ParticleEmitter?,
 		phase = math.random() * 10,
 		lastFrost = 0,
+		scale = model:GetScale(), -- chamber creatures are scaled up; pivots below are in unscaled studs
 	}
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") and d ~= model.PrimaryPart then
@@ -69,9 +71,11 @@ for _, d in plots:GetDescendants() do
 end
 plots.DescendantAdded:Connect(consider)
 
--- Rotation about a local pivot point.
+-- Rotation about a local pivot point (given in unscaled studs; scaled by the current entry's scale).
+local currentScale = 1
 local function around(pivot: Vector3, rot: CFrame): CFrame
-	return CFrame.new(pivot) * rot * CFrame.new(-pivot)
+	local p = pivot * currentScale
+	return CFrame.new(p) * rot * CFrame.new(-p)
 end
 
 local function wave(t: number, period: number): number
@@ -176,6 +180,7 @@ RunService.RenderStepped:Connect(function(dt)
 			continue
 		end
 		local t = now + e.phase
+		currentScale = e.scale
 		local body, partPose = pose(e, t)
 		local base = e.rootCF * body
 		for i, p in e.parts do

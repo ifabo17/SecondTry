@@ -34,7 +34,7 @@ local pads: { [string]: Vector3 } = {
 	T43 = v(12, 3, -28), T45 = v(4, 3, -28), T47 = v(-4, 3, 22), T50 = v(4, 3, 22), T51 = v(12, 3, 22), T52 = v(20, 3, 22),
 	T53 = v(35, 3, 8),
 	-- Roof
-	T54 = v(-20, 4, -20), T55 = v(-20, 4, 0), T56 = v(0, 4, -20), T57 = v(0, 4, 8), T58 = v(-20, 4, 20), T59 = v(14, 4, 20), T60 = v(14, 4, -4),
+	T54 = v(-20, 4, -20), T55 = v(-20, 4, 0), T56 = v(0, 4, -20), T57 = v(0, 4, 8), T58 = v(-20, 4, 20), T59 = v(14, 4, 20), T60 = v(14, 4, 6),
 }
 
 local machines: { [string]: Vector3 } = {
@@ -70,7 +70,7 @@ return table.freeze({
 	claimPad = Vector2.new(0, 30),
 	claimPadSize = Vector3.new(6, 0.4, 4),
 	entrance = Vector2.new(0, 32),
-	ownerSign = Vector2.new(-14, 31),
+	ownerSign = Vector2.new(-27, 33.2), -- just outside the front wall, clear of the entrance arch posts
 	chambers = table.freeze({
 		toastobot = v(23, 1, -18), melongator = v(23, 1, -5), fridgeshark = v(23, 1, 8),
 		bulbowl = v(16, 2, -18), fanguin = v(16, 2, -4), slothpiano = v(16, 3, -18),

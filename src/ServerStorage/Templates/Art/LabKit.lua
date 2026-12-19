@@ -95,6 +95,7 @@ function LabKit.chamber(cf: CFrame, speciesId: string): Model
 		Parts.block(m, "DoorSeam", at(-3.72, 4.85, dz), Vector3.new(0.06, 7.2, 0.08), NAVY)
 	end
 	local creature = CreatureArt.build(speciesId, at(0, 1.6, 0) * CFrame.Angles(0, math.pi / 2, 0))
+	creature:ScaleTo(1.3) -- creatures read too small at gameplay distance (Phase 3 review)
 	creature.Parent = m
 	-- specimen card on a low stand in front of the chamber
 	local card = Parts.block(m, "Card", at(-4.6, 1.4, 0) * CFrame.Angles(0, 0, math.rad(-15)), Vector3.new(0.2, 1.7, 4.2), NAVY)
