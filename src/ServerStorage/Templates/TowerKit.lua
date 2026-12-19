@@ -82,7 +82,7 @@ end
 -- Railing run along one axis: posts every ~6 studs plus a top and a mid bar.
 local function railing(plot, parent: Instance, x1: number, z1: number, x2: number, z2: number, y0: number)
 	box(plot, parent, x1, z1, x2, z2, y0 + 3, 0.35, 0.35, solid({ Color = Theme.navy }))
-	box(plot, parent, x1, z1, x2, z2, y0 + 1.5, 0.25, 0.25, { Color = Theme.metalBlue })
+	box(plot, parent, x1, z1, x2, z2, y0 + 0.3, 2.6, 0.12, { Name = "RailGlass", Color = Color3.fromHex("#BFEFFF"), Material = Enum.Material.Glass, Transparency = 0.6 })
 	local len = math.max(math.abs(x2 - x1), math.abs(z2 - z1))
 	local n = math.max(1, math.floor(len / 6))
 	for i = 0, n do
@@ -121,7 +121,11 @@ local function slab(plot, parent: Instance, floor: number, skipBehind: boolean, 
 	local y0 = Y(floor) - 1
 	local h = Layout.holes[floor]
 	local x1, x2, z1, z2 = h[1], h[2], h[3], h[4]
-	local props = solid({ Name = "Slab", Color = SLAB })
+	local floorLook = ({
+		[2] = { Color = Color3.fromHex("#D6F1E6"), Material = Enum.Material.SmoothPlastic }, -- Specimen Wing: mint lab floor
+		[3] = { Color = Color3.fromHex("#C8A27A"), Material = Enum.Material.WoodPlanks }, -- Executive Lab: warm wood
+	})[floor] or { Color = SLAB, Material = Enum.Material.SmoothPlastic }
+	local props = solid({ Name = "Slab", Color = floorLook.Color, Material = floorLook.Material })
 	box(plot, parent, -HX, -HZ, x1, HZ, y0, 1, nil, props) -- left of hole, full depth
 	box(plot, parent, x2, -HZ, HX, HZ, y0, 1, nil, props) -- right of hole
 	box(plot, parent, x1, z2 + frontSkip, x2, HZ, y0, 1, nil, props) -- in front of hole
@@ -299,13 +303,26 @@ function TowerKit.Arcade(plot)
 	ball(plot, m, -34.2, y + 3.5, 17, 0.5, Theme.coral)
 end
 
+-- Specimen display boards: a framed panel with the species name and a small 3D model of the creature.
 function TowerKit.Posters(plot)
 	local m = model(plot, "Posters")
+	local Creature = require(Shared.CreatureDefinitions)
 	for i, x in { -32, -24, -16 } do
 		local species = ({ "bulbowl", "fanguin", "toastobot" })[i]
-		local board = box(plot, m, x - 3, -HZ + 1.1, x + 3, -HZ + 1.1, Y(2) + 4, 5, 0.2, { Color = ({ Theme.amber, Theme.cyan, Theme.coral })[i] })
-		board:SetAttribute("PosterSpecies", species)
-		box(plot, m, x - 2.2, -HZ + 1.3, x + 2.2, -HZ + 1.3, Y(2) + 5, 3, 0.1, { Color = Theme.white })
+		local color = ({ Theme.amber, Theme.cyan, Theme.coral })[i]
+		box(plot, m, x - 3.2, -HZ + 1.0, x + 3.2, -HZ + 1.0, Y(2) + 3.8, 6.4, 0.2, { Color = Theme.navy })
+		local board = box(plot, m, x - 3, -HZ + 1.15, x + 3, -HZ + 1.15, Y(2) + 4, 6, 0.15, { Color = color })
+		local sg = Instance.new("SurfaceGui")
+		sg.Face = Enum.NormalId.Back -- +Z, facing into the hall
+		sg.PixelsPerStud = 40
+		sg.LightInfluence = 0
+		PlotBuilder.outlined(sg, Creature[species].name, Color3.new(1, 1, 1), UDim2.fromScale(0.05, 0.8), UDim2.fromScale(0.9, 0.17))
+		sg.Parent = board
+		local mini = Creatures.build(species, at(plot.cframe, x, Y(2) + 5.2, -HZ + 2.2) * CFrame.Angles(0, math.pi, 0))
+		mini:SetAttribute("CreatureId", nil) -- display model, not animated
+		mini:ScaleTo(0.9)
+		mini.Parent = m
+		box(plot, m, x - 1.6, -HZ + 1.2, x + 1.6, -HZ + 3.0, Y(2) + 4.8, 0.3, nil, { Color = Theme.white }) -- shelf
 	end
 end
 
@@ -355,6 +372,13 @@ end
 function TowerKit.ExecWalls(plot)
 	local m = model(plot, "ExecWalls")
 	walls(plot, m, 3, { { -HX + 0.5, -HZ + 0.5, 24, -HZ + 0.5 }, { -HX + 0.5, -HZ + 0.5, -HX + 0.5, HZ - 0.5 }, { -HX + 0.5, HZ - 0.5, -12, HZ - 0.5 } }, 4, Color3.fromHex("#E9DCC8"))
+	for _, d in m:GetChildren() do -- wood wainscot look
+		if d:IsA("BasePart") and d.Color == Color3.fromHex("#E9DCC8") then
+			d.Material = Enum.Material.WoodPlanks
+			d.Color = Color3.fromHex("#B5835A")
+		end
+	end
+	office(plot, m)
 end
 
 function TowerKit.RoofFrame(plot)
@@ -366,6 +390,17 @@ function TowerKit.RoofFrame(plot)
 	box(plot, m, -12, HZ - 0.6, HX - 1, HZ - 0.6, y0 + 4, y1 - y0 - 4, 0.3, solid(table.clone(GLASS)))
 	box(plot, m, -HX, HZ - 0.8, HX, HZ - 0.8, y1 - 0.8, 0.8, 1.4, { Color = Theme.navy })
 	box(plot, m, -HX + 0.5, -HZ + 1, -HX + 0.5, HZ - 1, y0 + 4.4, y1 - y0 - 4.4, 0.3, solid(table.clone(GLASS)))
+end
+
+-- Rug and swivel chair for the Director's Desk (built with the Executive Walls so the office reads as a room).
+local function office(plot, m: Instance)
+	local d = Layout.directorDesk
+	local y = Y(3)
+	box(plot, m, d.X - 7, d.Y - 6, d.X + 7, d.Y + 5, y, 0.06, nil, { Color = Color3.fromHex("#7A2E3A"), CanQuery = false })
+	box(plot, m, d.X - 6.4, d.Y - 5.4, d.X + 6.4, d.Y + 4.4, y + 0.02, 0.06, nil, { Color = Color3.fromHex("#B8434F"), CanQuery = false })
+	cylinder(plot, m, d.X, y, d.Y - 3.2, 1.6, 0.4, INK)
+	box(plot, m, d.X - 1.2, d.Y - 4.4, d.X + 1.2, d.Y - 2.2, y + 1.6, 0.5, nil, solid({ Color = INK }))
+	box(plot, m, d.X - 1.2, d.Y - 4.6, d.X + 1.2, d.Y - 4.2, y + 2.1, 2.6, nil, solid({ Color = INK }))
 end
 
 function TowerKit.Bookshelves(plot)

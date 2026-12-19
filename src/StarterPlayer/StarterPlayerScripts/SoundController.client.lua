@@ -1,0 +1,58 @@
+--!strict
+-- Plays UI/feedback sounds from server Feedback events (cosmetic only). One pooled Sound per effect.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Sounds = require(Shared:WaitForChild("SoundConfig"))
+local Upgrades = require(Shared:WaitForChild("UpgradeDefinitions"))
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local folder = Instance.new("Folder")
+folder.Name = "LabSounds"
+folder.Parent = SoundService
+
+local cache: { [string]: Sound } = {}
+local function play(key: string)
+	local def = (Sounds :: any)[key]
+	if not def or def.id == "" then
+		return
+	end
+	local s = cache[key]
+	if not s then
+		s = Instance.new("Sound")
+		s.Name = key
+		s.SoundId = "rbxassetid://" .. def.id
+		s.Volume = def.volume
+		s.Parent = folder
+		cache[key] = s
+	end
+	s.TimePosition = 0
+	s:Play()
+end
+
+local lastCapsule = 0
+Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)
+	if typeof(f) ~= "table" then
+		return
+	end
+	if f.kind == "collected" then
+		play("collect")
+	elseif f.kind == "purchased" or f.kind == "claimed" then
+		play("purchase")
+		local def = Upgrades.byId[f.upgradeId or ""]
+		if def and def.effect == "chamber" then
+			task.delay(0.6, play, "chirp") -- the new creature says hello
+		end
+	elseif f.kind == "insufficient" then
+		play("denied")
+	elseif f.kind == "complete" then
+		play("complete")
+	elseif f.kind == "produced" then
+		local now = os.clock()
+		if now - lastCapsule >= Sounds.CAPSULE_MIN_GAP then
+			lastCapsule = now
+			task.delay(0.3, play, "capsule")
+		end
+	end
+end)
