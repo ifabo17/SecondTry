@@ -36,11 +36,15 @@ local gui = make("ScreenGui", { Name = "TycoonHUD", ResetOnSpawn = false, Ignore
 
 -- Top-left card, below Roblox's top bar; leaves bottom area free for mobile thumbstick/jump.
 local card = make("Frame", { Position = UDim2.new(0, 12, 0, 12), Size = UDim2.fromOffset(250, 128), BackgroundColor3 = Theme.navy, BackgroundTransparency = 0.15 }, gui)
-make("UICorner", { CornerRadius = UDim.new(0, 12) }, card)
+make("UICorner", { CornerRadius = UDim.new(0, 14) }, card)
+make("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, Transparency = 0.1 }, card)
 make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12), PaddingTop = UDim.new(0, 8) }, card)
 make("TextLabel", { Size = UDim2.new(1, 0, 0, 16), BackgroundTransparency = 1, Text = "CASH", TextColor3 = Theme.white, Font = Theme.font, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left }, card)
-local cashLabel = make("TextLabel", { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Text = "$0", TextColor3 = Theme.amber, Font = Theme.font, TextSize = 34, TextXAlignment = Enum.TextXAlignment.Left }, card)
-local pendingLabel = make("TextLabel", { Position = UDim2.fromOffset(0, 54), Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, Text = "Ready to collect: $0", TextColor3 = Theme.green, Font = Theme.font, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left }, card)
+local cashLabel = make("TextLabel", { Position = UDim2.fromOffset(0, 16), Size = UDim2.new(1, 0, 0, 36), BackgroundTransparency = 1, Text = "$0", TextColor3 = Theme.amber, Font = Theme.font, TextSize = 36, TextXAlignment = Enum.TextXAlignment.Left }, card)
+local coin = make("Frame", { Position = UDim2.fromOffset(0, 55), Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Theme.amber }, card)
+make("UICorner", { CornerRadius = UDim.new(1, 0) }, coin)
+make("UIStroke", { Color = Color3.fromHex("#C98A1A"), Thickness = 2 }, coin)
+local pendingLabel = make("TextLabel", { Position = UDim2.fromOffset(22, 54), Size = UDim2.new(1, -22, 0, 18), BackgroundTransparency = 1, Text = "Ready to collect: $0", TextColor3 = Theme.green, Font = Theme.font, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left }, card)
 local labLabel = make("TextLabel", { Position = UDim2.fromOffset(0, 78), Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, Text = "Lab 0/15", TextColor3 = Theme.white, Font = Theme.font, TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left }, card)
 local barBack = make("Frame", { Position = UDim2.fromOffset(0, 100), Size = UDim2.new(1, 0, 0, 8), BackgroundColor3 = Theme.text, BorderSizePixel = 0 }, card)
 make("UICorner", { CornerRadius = UDim.new(1, 0) }, barBack)
@@ -50,6 +54,7 @@ make("UICorner", { CornerRadius = UDim.new(1, 0) }, barFill)
 -- Objective pill, top-centre.
 local objective = make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 12), Size = UDim2.fromOffset(340, 40), BackgroundColor3 = Theme.navy, BackgroundTransparency = 0.15, Text = "", TextColor3 = Theme.white, Font = Theme.font, TextSize = 20 }, gui)
 make("UICorner", { CornerRadius = UDim.new(1, 0) }, objective)
+make("UIStroke", { Color = Color3.new(1, 1, 1), Thickness = 2, Transparency = 0.1, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, objective)
 
 -- Toast feedback, upper-middle so it never covers touch controls.
 local toast = make("TextLabel", { AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 60), Size = UDim2.fromOffset(320, 36), BackgroundColor3 = Theme.navy, BackgroundTransparency = 1, TextTransparency = 1, Text = "", TextColor3 = Theme.white, Font = Theme.font, TextSize = 18 }, gui)

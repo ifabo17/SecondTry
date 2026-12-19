@@ -1,49 +1,30 @@
 --!strict
--- Cosmetic only: capsules travel machine -> belt -> collector, plus a floating "+$N" above the
--- collector. Never affects money (spec §4, §8). Pooled and capped.
+-- Cosmetic only (spec §4, §8): capsules travel machine -> belt -> collector, animated belt slats,
+-- collector pulse, floating "+$N", and a short build-in effect when an upgrade is bought.
+-- Never affects money. Pooled, capped, no collision/touch/query.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Layout = require(Shared:WaitForChild("PlotLayout"))
 local Machines = require(Shared.MachineDefinitions)
 local Creatures = require(Shared.CreatureDefinitions)
+local Upgrades = require(Shared.UpgradeDefinitions)
 local Theme = require(Shared.ThemeConfig)
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 
 local MAX_CAPSULES = 24
-local SPEED = 12 -- studs per second along the belt
+local BELT_SPEED = 12 -- studs per second, shared by capsules and slats
+local SLAT_SPACING = 3
+local OUTPUT_X = 4.8 -- machine chute tip, relative to machine centre (see LabKit.machine)
 
-local player = Players.LocalPlayer
 local plotName: string? = nil
-local pool: { BasePart } = {}
-local active = 0
 local container = Instance.new("Folder")
-container.Name = "LocalCapsules"
+container.Name = "LocalVisuals"
 container.Parent = workspace
-
-local function getCapsule(): BasePart
-	local p = table.remove(pool)
-	if p then
-		return p
-	end
-	local c = Instance.new("Part")
-	c.Shape = Enum.PartType.Ball
-	c.Size = Vector3.new(1.2, 1.2, 1.2)
-	c.Anchored = true
-	c.CanCollide, c.CanTouch, c.CanQuery, c.CastShadow = false, false, false, false
-	c.Material = Enum.Material.SmoothPlastic -- gray-box; Phase 3 adds the translucent shell + core
-	c.Transparency = 0
-	return c
-end
-
-local function release(c: BasePart)
-	c.Parent = nil
-	active -= 1
-	table.insert(pool, c)
-end
 
 local function floorCFrame(): CFrame?
 	local plots = workspace:FindFirstChild("ActivePlots")
@@ -56,6 +37,40 @@ local function at(cf: CFrame, x: number, y: number, z: number): Vector3
 	return (cf * CFrame.new(x, Layout.size.Y / 2 + y, z)).Position
 end
 
+local function cosmetic(p: BasePart)
+	p.Anchored, p.CanCollide, p.CanTouch, p.CanQuery, p.CastShadow = true, false, false, false, false
+end
+
+---------------------------------------------------------------------------------------------------
+-- Capsules: translucent shell + glowing core, one reusable pair per capsule.
+---------------------------------------------------------------------------------------------------
+type Capsule = { shell: BasePart, core: BasePart }
+local pool: { Capsule } = {}
+local active = 0
+
+local function newCapsule(): Capsule
+	local shell = Instance.new("Part")
+	shell.Shape = Enum.PartType.Ball
+	shell.Size = Vector3.new(1.3, 1.3, 1.3)
+	shell.Material = Enum.Material.Glass
+	shell.Transparency = 0.45
+	cosmetic(shell)
+	local core = Instance.new("Part")
+	core.Shape = Enum.PartType.Ball
+	core.Size = Vector3.new(0.7, 0.7, 0.7)
+	core.Material = Enum.Material.Neon
+	cosmetic(core)
+	return { shell = shell, core = core }
+end
+
+local function moveCapsule(c: Capsule, to: Vector3, seconds: number, style: Enum.EasingStyle): Tween
+	local info = TweenInfo.new(seconds, style)
+	TweenService:Create(c.core, info, { Position = to }):Play()
+	local t = TweenService:Create(c.shell, info, { Position = to })
+	t:Play()
+	return t
+end
+
 local function spawnCapsule(machineId: string)
 	local cf = floorCFrame()
 	local def = Machines.byId[machineId]
@@ -63,23 +78,78 @@ local function spawnCapsule(machineId: string)
 	if not cf or not def or not pos or active >= MAX_CAPSULES then
 		return
 	end
-	local c = getCapsule()
-	c.Color = Theme.hex(Creatures[def.speciesId].capsuleShell)
-	local start = at(cf, pos.X + Layout.machineSize.X / 2 + 2, 2.2, pos.Y)
-	local onBelt = at(cf, Layout.conveyorX, 1.6, pos.Y)
-	local finish = at(cf, Layout.conveyorX, 1.6, Layout.conveyorZ.to)
-	c.Position = start
-	c.Parent = container
+	local c = table.remove(pool) or newCapsule()
+	local species = Creatures[def.speciesId]
+	c.shell.Color = Theme.hex(species.capsuleShell)
+	c.core.Color = Theme.hex(species.capsuleCore)
+	local start = at(cf, pos.X + OUTPUT_X, 2.2, pos.Y)
+	local onBelt = at(cf, Layout.conveyorX, 1.7, pos.Y)
+	local finish = at(cf, Layout.conveyorX, 1.7, Layout.conveyorZ.to)
+	c.shell.Position, c.core.Position = start, start
+	c.shell.Parent, c.core.Parent = container, container
 	active += 1
-	local t1 = TweenService:Create(c, TweenInfo.new(0.4, Enum.EasingStyle.Quad), { Position = onBelt })
-	t1.Completed:Once(function()
-		local t2 = TweenService:Create(c, TweenInfo.new((finish - onBelt).Magnitude / SPEED, Enum.EasingStyle.Linear), { Position = finish })
-		t2.Completed:Once(function()
-			release(c)
+	moveCapsule(c, onBelt, 0.35, Enum.EasingStyle.Quad).Completed:Once(function()
+		moveCapsule(c, finish, (finish - onBelt).Magnitude / BELT_SPEED, Enum.EasingStyle.Linear).Completed:Once(function()
+			c.shell.Parent, c.core.Parent = nil, nil
+			active -= 1
+			table.insert(pool, c)
 		end)
-		t2:Play()
 	end)
-	t1:Play()
+end
+
+---------------------------------------------------------------------------------------------------
+-- Belt slats (only while the owner's conveyor is active) and collector pulse.
+---------------------------------------------------------------------------------------------------
+local slats: { BasePart } = {}
+local slatOffset = 0
+
+local function ensureSlats(count: number)
+	while #slats < count do
+		local s = Instance.new("Part")
+		s.Size = Vector3.new(Layout.conveyorWidth - 0.4, 0.08, 0.35)
+		s.Color = Color3.fromHex("#4A5D80")
+		s.Material = Enum.Material.SmoothPlastic
+		cosmetic(s)
+		table.insert(slats, s)
+	end
+end
+
+RunService.RenderStepped:Connect(function(dt)
+	local cf = floorCFrame()
+	local plots = workspace:FindFirstChild("ActivePlots")
+	local plot = plotName and plots and plots:FindFirstChild(plotName)
+	local belt = plot and plot:FindFirstChild("Conveyor", true)
+	local running = cf ~= nil and belt ~= nil and (belt :: Instance):GetAttribute("Active") == true
+	local len = Layout.conveyorZ.to - Layout.conveyorZ.from
+	local count = math.floor(len / SLAT_SPACING)
+	ensureSlats(count)
+	if not running then
+		for _, s in slats do
+			s.Parent = nil
+		end
+		return
+	end
+	slatOffset = (slatOffset + dt * BELT_SPEED) % SLAT_SPACING
+	local parts, cframes = {}, {}
+	for i = 1, count do
+		local z = Layout.conveyorZ.from + (i - 1) * SLAT_SPACING + slatOffset
+		local s = slats[i]
+		s.Parent = container
+		table.insert(parts, s)
+		table.insert(cframes, (cf :: CFrame) * CFrame.new(Layout.conveyorX, Layout.size.Y / 2 + 1.04, z))
+	end
+	workspace:BulkMoveTo(parts, cframes, Enum.BulkMoveMode.FireCFrameChanged)
+end)
+
+local function pulseCollector()
+	local plots = workspace:FindFirstChild("ActivePlots")
+	local plot = plotName and plots and plots:FindFirstChild(plotName)
+	local collector = plot and plot:FindFirstChild("Collector", true)
+	local core = collector and collector:FindFirstChild("Core") :: BasePart?
+	if core then
+		core.Transparency = 0
+		TweenService:Create(core, TweenInfo.new(0.5), { Transparency = 0.25 }):Play()
+	end
 end
 
 local function floatText(text: string)
@@ -88,10 +158,10 @@ local function floatText(text: string)
 		return
 	end
 	local anchor = Instance.new("Part")
-	anchor.Anchored, anchor.CanCollide, anchor.CanTouch, anchor.CanQuery = true, false, false, false
+	cosmetic(anchor)
 	anchor.Transparency = 1
 	anchor.Size = Vector3.new(0.2, 0.2, 0.2)
-	anchor.Position = at(cf, Layout.collector.X, 6, Layout.collector.Y + 1)
+	anchor.Position = at(cf, Layout.collector.X, 6.5, Layout.collector.Y + 1)
 	local gui = Instance.new("BillboardGui")
 	gui.Size = UDim2.fromScale(4, 1.5)
 	gui.LightInfluence = 0
@@ -101,15 +171,83 @@ local function floatText(text: string)
 	label.BackgroundTransparency = 1
 	label.Text = text
 	label.TextColor3 = Theme.amber
-	label.TextStrokeTransparency = 0.3
+	label.TextStrokeTransparency = 0.2
 	label.TextScaled = true
-	label.Font = Theme.font
+	label.Font = Enum.Font.FredokaOne
 	label.Parent = gui
 	anchor.Parent = container
 	TweenService:Create(anchor, TweenInfo.new(1.2), { Position = anchor.Position + Vector3.new(0, 3, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(1.2), { TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
 	task.delay(1.3, function()
 		anchor:Destroy()
+	end)
+end
+
+---------------------------------------------------------------------------------------------------
+-- Build-in: the purchased model rises 2 studs into place over 0.4 s, plus one sparkle burst.
+---------------------------------------------------------------------------------------------------
+local function modelNameFor(upgradeId: string): string?
+	local def = Upgrades.byId[upgradeId]
+	if not def then
+		return nil
+	end
+	if def.effect == "machine" or def.effect == "decor" then
+		return def.target
+	elseif def.effect == "chamber" then
+		return "Chamber_" .. (def.target :: string)
+	elseif def.effect == "multiplier" then
+		return "Amplifier"
+	end
+	return nil
+end
+
+local function buildIn(upgradeId: string)
+	local plots = workspace:FindFirstChild("ActivePlots")
+	local plot = plotName and plots and plots:FindFirstChild(plotName)
+	local purchased = plot and plot:FindFirstChild("Purchased")
+	local name = modelNameFor(upgradeId)
+	if not purchased or not name then
+		return
+	end
+	local model = purchased:WaitForChild(name, 3) :: Model?
+	if not model then
+		return
+	end
+	local target = model:GetPivot()
+	local value = Instance.new("NumberValue")
+	value.Value = -2
+	local conn = value.Changed:Connect(function(v)
+		if model.Parent then
+			model:PivotTo(target * CFrame.new(0, v, 0))
+		end
+	end)
+	model:PivotTo(target * CFrame.new(0, -2, 0))
+	local tween = TweenService:Create(value, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = 0 })
+	tween.Completed:Once(function()
+		conn:Disconnect()
+		value:Destroy()
+		if model.Parent then
+			model:PivotTo(target)
+		end
+	end)
+	tween:Play()
+	local spark = Instance.new("Part")
+	cosmetic(spark)
+	spark.Transparency = 1
+	spark.Size = Vector3.new(1, 1, 1)
+	spark.Position = target.Position + Vector3.new(0, 3, 0)
+	local fx = Instance.new("ParticleEmitter")
+	fx.Rate = 0
+	fx.Color = ColorSequence.new(Theme.amber, Theme.cyan)
+	fx.Lifetime = NumberRange.new(0.5, 0.8)
+	fx.Speed = NumberRange.new(6, 10)
+	fx.SpreadAngle = Vector2.new(180, 180)
+	fx.Size = NumberSequence.new(0.35, 0)
+	fx.Parent = spark
+	spark.Parent = container
+	fx:Emit(24)
+	task.delay(1, function()
+		spark:Destroy()
 	end)
 end
 
@@ -120,12 +258,17 @@ Remotes:WaitForChild("StateChanged").OnClientEvent:Connect(function(s)
 end)
 
 Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)
-	if typeof(f) ~= "table" or f.kind ~= "produced" then
+	if typeof(f) ~= "table" then
 		return
 	end
-	-- Server has already credited pending cash; these visuals arrive slightly after, by design.
-	for _, item in f.items do
-		spawnCapsule(item.machineId)
+	if f.kind == "produced" then
+		-- Server has already credited pending cash; these visuals follow, by design.
+		for _, item in f.items do
+			spawnCapsule(item.machineId)
+		end
+		task.delay(1.5, pulseCollector)
+		floatText("+$" .. tostring(f.total))
+	elseif f.kind == "purchased" then
+		task.spawn(buildIn, f.upgradeId)
 	end
-	floatText("+$" .. tostring(f.total))
 end)

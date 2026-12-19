@@ -16,5 +16,5 @@ return table.freeze({
 	purple = hex("#AA78F5"),
 	coral = hex("#FF8579"),
 	text = hex("#172337"),
-	font = Enum.Font.GothamBold,
+	font = Enum.Font.FredokaOne, -- chunky rounded type from the approved HUD mockup
 })

@@ -1,14 +1,14 @@
 --!strict
--- Builds the gray-box plot template procedurally from PlotLayout (Phase 1 placeholder geometry).
--- No scripts are placed inside models. Phase 3 swaps these builders for the approved art kit.
+-- Builds the plot template procedurally from PlotLayout, using the approved art kit (Templates.Art).
+-- No scripts are placed inside models.
 
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Layout = require(Shared.PlotLayout)
 local Theme = require(Shared.ThemeConfig)
 local Upgrades = require(Shared.UpgradeDefinitions)
 local Machines = require(Shared.MachineDefinitions)
-local Creatures = require(Shared.CreatureDefinitions)
 local Config = require(Shared.GameConfig)
+local LabKit = require(script.Parent.Art.LabKit)
 
 local PlotBuilder = {}
 
@@ -87,20 +87,23 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 	-- navy border strip
 	part({ Name = "Border", Size = Vector3.new(Layout.size.X + 2, Layout.size.Y - 0.1, Layout.size.Z + 2), CFrame = cf * CFrame.new(0, -0.1, 0), Color = Theme.navy }).Parent = static
 
-	-- conveyor frame (inactive until P01)
+	-- entrance ramp from the campus ground up to the floor (tall edge toward the plot)
+	local ramp = Instance.new("WedgePart")
+	ramp.Name = "EntranceRamp"
+	ramp.Anchored = true
+	ramp.Size = Vector3.new(14, Layout.size.Y + 0.1, 3)
+	ramp.CFrame = cf * CFrame.new(0, -0.05, Layout.size.Z / 2 + 2.5) * CFrame.Angles(0, math.pi, 0)
+	ramp.Color = Theme.navy
+	ramp.Material = Enum.Material.SmoothPlastic
+	ramp.Parent = static
+
+	-- conveyor kit (inactive until P01; slats are animated by the client)
 	local len = Layout.conveyorZ.to - Layout.conveyorZ.from
-	local belt = part({
-		Name = "Conveyor",
-		Size = Vector3.new(Layout.conveyorWidth, 1, len),
-		CFrame = PlotBuilder.at(cf, Layout.conveyorX, 0.5, (Layout.conveyorZ.from + Layout.conveyorZ.to) / 2),
-		Color = Color3.fromRGB(90, 96, 110),
-	})
-	belt.Parent = static
+	local kit, belt, chevrons = LabKit.conveyor(PlotBuilder.at(cf, Layout.conveyorX, 0, (Layout.conveyorZ.from + Layout.conveyorZ.to) / 2), len, Layout.conveyorWidth)
+	kit.Parent = static
 
 	-- collector
-	local collector = part({ Name = "Collector", Size = Vector3.new(6, 5, 4), CFrame = PlotBuilder.at(cf, Layout.collector.X, 2.5, Layout.collector.Y + 1), Color = Theme.navy })
-	collector.Parent = static
-	part({ Name = "CollectorCore", Size = Vector3.new(3, 3, 0.4), CFrame = collector.CFrame * CFrame.new(0, 0.5, -2.1), Color = Theme.cyan, Material = Enum.Material.Neon, Transparency = 0.3 }).Parent = static
+	LabKit.collector(PlotBuilder.at(cf, Layout.collector.X, 0, Layout.collector.Y + 1)).Parent = static
 
 	-- owner sign
 	local sign = part({ Name = "OwnerSign", Size = Vector3.new(14, 4, 0.6), CFrame = PlotBuilder.at(cf, Layout.ownerSign.X, 4, Layout.ownerSign.Y) * CFrame.Angles(0, math.pi, 0), Color = Theme.navy })
@@ -145,6 +148,7 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 		purchasedFolder = purchased,
 		padFolder = padFolder,
 		conveyor = belt,
+		chevrons = chevrons,
 		claimPad = claimPad,
 		cashPad = cashPad,
 		cashLabel = cashLabel,
@@ -155,23 +159,11 @@ function PlotBuilder.build(name: string, cf: CFrame, parent: Instance)
 	}
 end
 
--- Gray-box machine: species-coloured block, glowing window, cyan trim for Mk. II.
 function PlotBuilder.buildMachine(plot, machineId: string): Model
 	local def = Machines.byId[machineId]
-	local species = Creatures[def.speciesId]
 	local pos = Layout.machines[machineId]
-	local m = Instance.new("Model")
+	local m = LabKit.machine(PlotBuilder.at(plot.cframe, pos.X, 0, pos.Y), def.speciesId, def.mark)
 	m.Name = machineId
-	local size = Layout.machineSize
-	local body = part({ Name = "Body", Size = size, CFrame = PlotBuilder.at(plot.cframe, pos.X, size.Y / 2, pos.Y), Color = Theme.hex(species.capsuleShell) })
-	body.Parent = m
-	m.PrimaryPart = body
-	part({ Name = "Window", Size = Vector3.new(0.3, 2.5, 3), CFrame = body.CFrame * CFrame.new(size.X / 2 + 0.1, 0.8, 0), Color = Theme.hex(species.capsuleCore), Material = Enum.Material.Neon }).Parent = m
-	-- output chute toward the belt (+X side)
-	part({ Name = "Output", Size = Vector3.new(4, 1, 1.6), CFrame = PlotBuilder.at(plot.cframe, pos.X + size.X / 2 + 2, 2.2, pos.Y), Color = Theme.metalBlue }).Parent = m
-	if def.mark == 2 then
-		part({ Name = "Mk2Trim", Size = Vector3.new(size.X + 0.4, 0.6, size.Z + 0.4), CFrame = body.CFrame * CFrame.new(0, size.Y / 2, 0), Color = Theme.cyan, Material = Enum.Material.Neon }).Parent = m
-	end
 	m:SetAttribute("MachineId", machineId)
 	m:SetAttribute("SpeciesId", def.speciesId)
 	m.Parent = plot.purchasedFolder
@@ -179,7 +171,11 @@ function PlotBuilder.buildMachine(plot, machineId: string): Model
 end
 
 function PlotBuilder.setConveyorActive(plot, active: boolean)
-	plot.conveyor.Color = if active then Theme.metalBlue else Color3.fromRGB(90, 96, 110)
+	plot.conveyor:SetAttribute("Active", active)
+	for _, c in plot.chevrons do
+		c.Color = if active then Theme.cyan else Color3.fromHex("#6B7A94")
+		c.Material = if active then Enum.Material.Neon else Enum.Material.SmoothPlastic
+	end
 end
 
 -- Restore the unclaimed template without rebuilding static geometry.

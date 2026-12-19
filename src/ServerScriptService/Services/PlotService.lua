@@ -225,6 +225,7 @@ local function setupCampus(): { BasePart }
 		a.Parent = anchorsFolder
 		anchorsFolder.Parent = workspace
 	end
+	require(ServerStorage.Templates.Art.Environment).apply()
 	if not workspace:FindFirstChild("Campus") then
 		local campus = Instance.new("Folder")
 		campus.Name = "Campus"
@@ -243,6 +244,14 @@ local function setupCampus(): { BasePart }
 		spawn.Neutral = true
 		spawn.Duration = 0
 		spawn.Parent = campus
+		local path = Instance.new("Part") -- paving from spawn to the lab entrance
+		path.Name = "Path"
+		path.Anchored = true
+		path.Size = Vector3.new(12, 0.2, 18)
+		path.CFrame = CFrame.new(0, -0.05, 41)
+		path.Color = Color3.fromHex("#C9CED8")
+		path.Material = Enum.Material.Pavement
+		path.Parent = campus
 		campus.Parent = workspace
 	end
 	local anchors = {}

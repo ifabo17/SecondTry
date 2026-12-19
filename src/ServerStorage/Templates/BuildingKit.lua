@@ -1,14 +1,13 @@
 --!strict
--- Gray-box builders for non-machine purchases (spec §5, §8): amplifier gate, observation chambers,
--- entrance sign, walls, lighting/pipes, director's desk and the completion sign. Placeholder
--- geometry only; Phase 3 replaces the looks while keeping these entry points and anchors.
+-- Builders for non-machine purchases (spec §5, §8): amplifier gate, observation chambers,
+-- entrance sign, walls, lighting/pipes, director's desk and the completion sign.
 
 local ServerStorage = game:GetService("ServerStorage")
 local Shared = game:GetService("ReplicatedStorage").Shared
 local Layout = require(Shared.PlotLayout)
 local Theme = require(Shared.ThemeConfig)
-local Creatures = require(Shared.CreatureDefinitions)
 local PlotBuilder = require(ServerStorage.Templates.PlotBuilder)
+local LabKit = require(ServerStorage.Templates.Art.LabKit)
 
 local part = PlotBuilder.part
 local at = PlotBuilder.at
@@ -38,41 +37,28 @@ local function box(plot, parent: Instance, x1: number, z1: number, x2: number, z
 	return p
 end
 
--- Level 1 = Amplifier I (cyan scanner), level 2 = Amplifier II (purple, second ring).
+-- Level 1 = Amplifier I (cyan gate), level 2 = Amplifier II (purple, extra rings).
 function BuildingKit.amplifier(plot, level: number)
-	local m = model(plot, "Amplifier")
-	local x, z = Layout.conveyorX, Layout.amplifierZ
-	for _, dx in { -3, 3 } do
-		box(plot, m, x + dx, z, x + dx, z, 0, 6, 1.2, { Color = Theme.navy })
+	local old = plot.purchasedFolder:FindFirstChild("Amplifier")
+	if old then
+		old:Destroy()
 	end
-	box(plot, m, x - 3.6, z, x + 3.6, z, 6, 1, 1.4, { Color = Theme.navy })
-	box(plot, m, x - 2.4, z, x + 2.4, z, 5.4, 0.4, 0.6, { Color = if level >= 2 then Theme.purple else Theme.cyan, Material = Enum.Material.Neon })
-	if level >= 2 then
-		box(plot, m, x - 3.6, z - 1.2, x + 3.6, z - 1.2, 6, 0.6, 0.6, { Color = Theme.cyan, Material = Enum.Material.Neon })
-		box(plot, m, x - 3.6, z + 1.2, x + 3.6, z + 1.2, 6, 0.6, 0.6, { Color = Theme.cyan, Material = Enum.Material.Neon })
-	end
-	m:SetAttribute("Level", level)
+	local m = LabKit.amplifier(at(plot.cframe, Layout.conveyorX, 0, Layout.amplifierZ), level)
+	m.Name = "Amplifier"
+	m.Parent = plot.purchasedFolder
 end
 
 function BuildingKit.chamber(plot, speciesId: string)
-	local species = Creatures[speciesId]
-	local pos = Layout.chambers[speciesId]
-	local size = Layout.chamberSize
-	local m = model(plot, "Chamber_" .. speciesId)
-	local base = box(plot, m, pos.X - size.X / 2, pos.Y - size.Z / 2, pos.X + size.X / 2, pos.Y + size.Z / 2, 0, 1, 1, { Color = Theme.navy, Name = "Base" })
-	box(plot, m, pos.X - size.X / 2, pos.Y - size.Z / 2, pos.X + size.X / 2, pos.Y + size.Z / 2, 1, size.Y - 1, 1, {
-		Name = "Shell", Color = Theme.white, Material = Enum.Material.Glass, Transparency = 0.75, CastShadow = false,
-	})
-	box(plot, m, pos.X - size.X / 2, pos.Y - size.Z / 2, pos.X + size.X / 2, pos.Y + size.Z / 2, size.Y, 0.4, 1, { Name = "Rim", Color = Theme.cyan, Material = Enum.Material.Neon })
-	-- Placeholder creature: species-coloured body with two eyes facing the aisle (-X).
-	local body = part({ Name = "CreaturePlaceholder", Size = Vector3.new(2, 3, 2), CFrame = at(plot.cframe, pos.X, 2.5, pos.Y), Color = Theme.hex(species.capsuleShell), CanCollide = false })
-	body.Parent = m
-	for _, dz in { -0.5, 0.5 } do
-		part({ Shape = Enum.PartType.Ball, Size = Vector3.new(0.6, 0.6, 0.6), CFrame = body.CFrame * CFrame.new(-1, 0.8, dz), Color = Color3.new(1, 1, 1), CanCollide = false }).Parent = m
+	local name = "Chamber_" .. speciesId
+	local old = plot.purchasedFolder:FindFirstChild(name)
+	if old then
+		old:Destroy()
 	end
-	local _, label = PlotBuilder.billboard(base, 2, size.Y + 1.5)
-	label.Text = species.name .. "\n" .. species.card
+	local pos = Layout.chambers[speciesId]
+	local m = LabKit.chamber(at(plot.cframe, pos.X, 0, pos.Y), speciesId)
+	m.Name = name
 	m:SetAttribute("SpeciesId", speciesId)
+	m.Parent = plot.purchasedFolder
 end
 
 function BuildingKit.EntranceSign(plot)
@@ -102,19 +88,24 @@ end
 function BuildingKit.Walls(plot)
 	local m = model(plot, "Walls")
 	local h, hx, hz = 4, Layout.size.X / 2 - 0.5, Layout.size.Z / 2 - 0.5
-	local wall = { Color = Theme.white }
-	local glass = { Color = Theme.cyan, Material = Enum.Material.Glass, Transparency = 0.5 }
-	box(plot, m, -hx, -hz, -23, -hz, 0, h, 1, wall)
-	box(plot, m, -23, -hz, -17, -hz, 0, h, 1, glass)
-	box(plot, m, -17, -hz, 17, -hz, 0, h, 1, wall)
-	box(plot, m, 17, -hz, 23, -hz, 0, h, 1, glass)
-	box(plot, m, 23, -hz, hx, -hz, 0, h, 1, wall)
-	box(plot, m, -hx, -hz, -hx, 20, 0, h, 1, wall)
-	box(plot, m, hx, -hz, hx, 20, 0, h, 1, wall)
-	box(plot, m, -hx, hz, -22, hz, 0, h, 1, wall)
-	box(plot, m, 26, hz, hx, hz, 0, h, 1, wall)
-	-- navy cap trim
-	box(plot, m, -hx, -hz, hx, -hz, h, 0.4, 1.2, { Color = Theme.navy })
+	local wall = { Color = Color3.fromHex("#D9E8F8"), CanCollide = true }
+	local cap = { Color = Theme.navy }
+	local segments = {
+		{ -hx, -hz, -23, -hz }, { -17, -hz, 17, -hz }, { 23, -hz, hx, -hz },
+		{ -hx, -hz, -hx, 20 }, { hx, -hz, hx, 20 }, { -hx, hz, -22, hz }, { 26, hz, hx, hz },
+	}
+	for _, sg in segments do
+		box(plot, m, sg[1], sg[2], sg[3], sg[4], 0, h, 1, wall)
+		box(plot, m, sg[1], sg[2], sg[3], sg[4], h, 0.4, 1.3, cap)
+	end
+	for _, wx in { -20, 20 } do -- framed windows in the back wall
+		box(plot, m, wx - 3, -hz, wx + 3, -hz, 0, 1.2, 1, wall)
+		box(plot, m, wx - 3, -hz, wx + 3, -hz, 1.2, h - 1.2, 0.3, { Color = Color3.fromHex("#9FE3F5"), Material = Enum.Material.Glass, Transparency = 0.45, CanCollide = true })
+		box(plot, m, wx - 3, -hz, wx + 3, -hz, h, 0.4, 1.3, cap)
+		for _, fx in { wx - 3, wx + 3 } do
+			box(plot, m, fx, -hz, fx, -hz, 0, h, 1.2, cap)
+		end
+	end
 end
 
 function BuildingKit.LightingPipes(plot)
@@ -129,11 +120,12 @@ function BuildingKit.LightingPipes(plot)
 	for _, z in { -18, -2, 14 } do
 		box(plot, m, -25.5, z, -25.5, z, 0, 11, 0.8, { Color = Theme.navy })
 		box(plot, m, -25.5, z, -8, z, 11, 0.6, 0.6, { Color = Theme.navy })
-		local lamp = box(plot, m, -11, z - 1.5, -5, z + 1.5, 10.2, 0.5, 0.5, { Color = Theme.white, Material = Enum.Material.Neon })
+		box(plot, m, -11.3, z - 1.8, -4.7, z + 1.8, 10.6, 0.5, 0.5, { Color = Theme.navy })
+		local lamp = box(plot, m, -11, z - 1.5, -5, z + 1.5, 10.35, 0.25, 0.25, { Color = Color3.fromHex("#FFF3D6"), Material = Enum.Material.Neon, Transparency = 0.35 })
 		local light = Instance.new("PointLight")
-		light.Range = 18
-		light.Brightness = 1.2
-		light.Color = Theme.white
+		light.Range = 14
+		light.Brightness = 0.6
+		light.Color = Color3.fromHex("#FFF3D6")
 		light.Parent = lamp
 	end
 	-- cable duct beside the belt
