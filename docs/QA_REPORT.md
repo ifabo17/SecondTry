@@ -120,3 +120,20 @@ Visual tuning ideas (not changed)
 - The glass door seams read as two dark bars right in front of each creature at close range; thinner or off-centre seams.
 - Specimen card text is small in the 3-chamber lineup; a slightly larger card or a short billboard above the cap.
 - "Laboratory Complete!" board near the desk is cut off at the right edge from the lineup camera; fine in normal play.
+
+## Phase 3b — Gray-box Research Tower (2026-12-19, Studio on CEO PC, local dev place)
+| Test | Result |
+|---|---|
+| Offline: 60-row table integrity, income, amp tiers, soft-lock walks, migration | PASS 310/310 |
+| Timing sim (cheapest-first, 8 s walk) | 52.8 min; Floor 2 at 13.6 min, Floor 3 at 34.6 min, longest gap 106 s |
+| Sync 26 scripts (2 new modules) | PASS |
+| Build-all T01–T60 via pads | PASS, 0 failures, 1,923 BaseParts, completion sign + "60/60" owner sign |
+| Walk test ground → F2 → F3 → roof via stairs | PASS (root Y 3.7 / 17.7 / 31.7 / 45.7), never stuck |
+| 12-min real-time bot run | PASS: 13 buttons at 5:00, 18 at 10:00, 20 at 12:00 (sim matches; T22 due 13.6 min) |
+| HUD cash updates in play | FAIL in first run (startup crash: TextStrokeThickness on TextLabel) → fixed 998b57c → PASS |
+| Console errors after fixes | PASS, none |
+| Full 53-min real-time run | NOT RUN (sim + 12-min segment only) |
+| Session lock across two servers | NOT RUN |
+| Real phone test | NOT RUN |
+
+Known issues: roof neon sign letters run together at that size (2 fix loops used, deferred to Phase 3c art); statue gold reads as yellow; T60 pad sits next to the statue; one bot purchase retry at a pad edge (T10, 0.9 studs from the pad); owner sign partly hidden by the entrance-arch post; camera feels close inside covered floors.
