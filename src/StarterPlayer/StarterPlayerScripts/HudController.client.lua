@@ -43,9 +43,11 @@ end
 local function text(parent: Instance, props: { [string]: any }): TextLabel
 	local t = make("TextLabel", { BackgroundTransparency = 1, TextScaled = true, Font = BIG, TextColor3 = Color3.new(1, 1, 1) }, parent)
 	for k, v in props do
-		(t :: any)[k] = v
+		if k ~= "Stroke" then -- "Stroke" is our outline width, not a TextLabel property
+			(t :: any)[k] = v
+		end
 	end
-	stroke(t, props.TextStrokeThickness or 3)
+	stroke(t, props.Stroke or 3)
 	return t
 end
 
@@ -76,7 +78,7 @@ local function cashIcon(parent: Instance, pos: UDim2, size: number)
 		make("UICorner", { CornerRadius = UDim.new(0.2, 0) }, bill)
 		stroke(bill, 2.5)
 		if i == 0 then
-			text(bill, { Size = UDim2.fromScale(1, 1), Text = "$", ZIndex = 6, TextStrokeThickness = 2 })
+			text(bill, { Size = UDim2.fromScale(1, 1), Text = "$", ZIndex = 6, Stroke = 2 })
 		end
 	end
 end
@@ -86,7 +88,7 @@ local function coinIcon(parent: Instance, pos: UDim2, size: number)
 	make("UICorner", { CornerRadius = UDim.new(1, 0) }, c)
 	make("UIGradient", { Rotation = 90, Color = ColorSequence.new(Color3.fromHex("#FFE680"), Color3.fromHex("#F5A623")) }, c)
 	stroke(c, 2.5)
-	text(c, { Size = UDim2.fromScale(1, 1), Text = "$", ZIndex = 4, TextStrokeThickness = 2 })
+	text(c, { Size = UDim2.fromScale(1, 1), Text = "$", ZIndex = 4, Stroke = 2 })
 end
 
 local gui = make("ScreenGui", { Name = "TycoonHUD", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, player:WaitForChild("PlayerGui"))
