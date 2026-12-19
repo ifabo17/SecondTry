@@ -519,7 +519,7 @@ end
 function TowerKit.GoldenStatue(plot)
 	local m = model(plot, "GoldenStatue")
 	local y = Y(4)
-	local GOLD = Color3.fromHex("#A8700F") -- deep amber base; with Metal + reflectance it reads as gold, not yellow
+	local GOLD = Color3.fromHex("#B8860B") -- deep amber base; with Metal + reflectance it reads as gold, not yellow
 	local SHINE = Color3.fromHex("#FFD36B")
 	box(plot, m, 9.5, -8.5, 18.5, 0.5, y, 2, nil, solid({ Color = Theme.navy }))
 	box(plot, m, 9.9, -8.1, 18.1, 0.1, y + 2, 0.3, nil, { Color = GOLD, Material = Enum.Material.Metal, Reflectance = 0.3 })
@@ -530,10 +530,10 @@ function TowerKit.GoldenStatue(plot)
 	for _, d in statue:GetDescendants() do
 		if d:IsA("BasePart") and d.Transparency < 1 then
 			local dark = d.Name == "Pupil" or d.Name == "Mouth" or d.Name == "Slot"
-			local bright = d.Name == "AntennaBulb" or d.Name == "Face"
+			local bright = d.Name == "AntennaBulb"
 			d.Color = if dark then INK elseif bright then SHINE else GOLD
 			d.Material = if dark then Enum.Material.SmoothPlastic elseif d.Name == "AntennaBulb" then Enum.Material.Neon else Enum.Material.Metal
-			d.Reflectance = if dark then 0 else 0.35
+			d.Reflectance = if dark then 0 else 0.15
 		end
 	end
 	statue.Parent = m

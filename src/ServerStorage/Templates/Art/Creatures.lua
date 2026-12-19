@@ -188,7 +188,7 @@ function Creatures.bulbowl(cf: CFrame): Model
 	for i, y in { 1.95, 2.1, 2.25 } do
 		Parts.cylinder(m, "Cap" .. i, at(0, y, 0), 0.14, 1.0 - i * 0.04, "#A8BCCB", "Y")
 	end
-	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF6C8", { Material = Enum.Material.SmoothPlastic, Transparency = 0.08 }), "bulb") -- near-opaque so it reads through chamber glass
+	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF6C8", { Material = Enum.Material.SmoothPlastic, Transparency = 0 }), "bulb") -- must be opaque: any transparency vanishes behind chamber Glass
 	tag(Parts.ball(m, "BulbShine", at(-0.35, 3.4, -0.55), 0.35, "#FFFFFF", { Material = Enum.Material.Neon }), "bulb")
 	tag(Parts.cylinder(m, "Filament", at(0, 2.95, 0), 0.7, 0.12, "#FFD35B", "X", { Material = Enum.Material.Neon }), "bulb")
 	eye(m, at(-0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
@@ -221,14 +221,14 @@ function Creatures.fanguin(cf: CFrame): Model
 	-- head: a fan housing on the body, with the caged fan as its face
 	Parts.ellipsoid(m, "Head", at(0, 2.75, 0), Vector3.new(1.7, 1.5, 1.4), "#2B3A55")
 	Parts.cylinder(m, "CageRim", at(0, 2.75, -0.62), 0.18, 1.55, "#C9D6E8", "Z")
-	Parts.cylinder(m, "CageBack", at(0, 2.75, -0.55), 0.08, 1.4, "#E8F1FF", "Z")
+	Parts.cylinder(m, "CageBack", at(0, 2.75, -0.55), 0.08, 1.4, "#1A2942", "Z")
 	for _, a in { 0, 45, 90, 135 } do -- cage wires across the face
 		Parts.block(m, "Wire", at(0, 2.75, -0.74) * CFrame.Angles(0, 0, math.rad(a)), Vector3.new(1.45, 0.05, 0.04), "#C9D6E8")
 	end
 	tag(Parts.cylinder(m, "Hub", at(0, 2.75, -0.68), 0.18, 0.36, "#FF5A4E", "Z"), "fan")
 	for i = 0, 2 do
 		local rot = CFrame.Angles(0, 0, i * 2 * math.pi / 3)
-		tag(Parts.block(m, "Blade", at(0, 2.75, -0.66) * rot * CFrame.new(0, 0.38, 0), Vector3.new(0.32, 0.62, 0.05), "#7FA8FF"), "fan")
+		tag(Parts.block(m, "Blade", at(0, 2.75, -0.66) * rot * CFrame.new(0, 0.38, 0), Vector3.new(0.36, 0.64, 0.06), "#4F86FF"), "fan")
 	end
 	for _, sx in { -1, 1 } do -- eyes perched on top of the housing
 		eye(m, at(sx * 0.42, 3.42, -0.42), 0.38, "#FFFDF5", "#273C56")
