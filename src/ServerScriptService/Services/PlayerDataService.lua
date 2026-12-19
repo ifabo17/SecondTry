@@ -21,12 +21,14 @@ export type Profile = {
 	pendingCash: number,
 	purchases: { [string]: boolean },
 	tutorialComplete: boolean,
+	legacy: boolean?, -- migrated from the 15-button alpha: SaveMigration.GRANDFATHERED buttons may skip prereqs
 }
 
 local PlayerDataService = {}
 local S: any
 local profiles: { [Player]: Profile } = {}
 local loadFailed: { [Player]: boolean } = {}
+local unloading: { [number]: boolean } = {} -- userId -> final save still in flight (same-server rejoin guard)
 local JOB_ID = if game.JobId ~= "" then game.JobId else "studio-" .. tostring(math.random(1, 1e9))
 
 ---------------------------------------------------------------------------------------------------
@@ -81,6 +83,7 @@ local function sanitize(p: any): Profile
 		return clean
 	end
 	p = SaveMigration.migrate(p)
+	clean.legacy = if p.legacy == true or p.migratedFrom ~= nil then true else nil
 	local function amount(v: any): number
 		return if typeof(v) == "number" and v >= 0 and v == v then math.min(math.floor(v), Config.MAX_BALANCE) else 0
 	end
@@ -91,7 +94,7 @@ local function sanitize(p: any): Profile
 	for _, u in Upgrades.list do -- definition order, so prerequisites are checked first
 		if stored[u.id] == true then
 			local ok = true
-			for _, req in if SaveMigration.GRANDFATHERED[u.id] then {} else u.prereqs do
+			for _, req in if clean.legacy and SaveMigration.GRANDFATHERED[u.id] then {} else u.prereqs do
 				if not clean.purchases[req] then
 					ok = false
 				end
@@ -132,6 +135,10 @@ end
 
 function PlayerDataService.load(player: Player)
 	loadFailed[player] = nil
+	local waited = 0
+	while unloading[player.UserId] and waited < 30 do -- let a just-left session finish its final save first
+		waited += task.wait(0.25)
+	end
 	for attempt = 1, Config.LOAD_ATTEMPTS do
 		local ok, profile, err = tryLoad(player.UserId)
 		if not player.Parent then
@@ -156,7 +163,10 @@ local function save(player: Player, profile: Profile, releaseLock: boolean): boo
 		local stale = false
 		local ok, err = pcall(update, keyFor(player.UserId), "save", function(old)
 			local record = old or {}
-			if record.lock and record.lock.jobId ~= JOB_ID then
+			local ours = record.lock ~= nil and record.lock.jobId == JOB_ID
+			-- Release saves may write an unlocked record; ordinary saves need our lock and a live session,
+			-- so a late autosave can never re-lock a record after the player left.
+			if (record.lock and not ours) or (not releaseLock and (not ours or profiles[player] ~= profile)) then
 				stale = true
 				return nil
 			end
@@ -191,7 +201,9 @@ function PlayerDataService.unload(player: Player)
 	profiles[player] = nil
 	loadFailed[player] = nil
 	if p then
+		unloading[player.UserId] = true
 		save(player, p, true)
+		unloading[player.UserId] = nil
 	end
 end
 

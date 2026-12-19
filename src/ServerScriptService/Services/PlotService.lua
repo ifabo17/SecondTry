@@ -159,7 +159,10 @@ function PlotService.claim(player: Player, plot): boolean
 	plot.startedFresh = next(profile.purchases) == nil
 	for _, u in Upgrades.list do -- rebuild saved progress
 		if profile.purchases[u.id] then
-			PlotService.applyUpgrade(plot, u.id, false)
+			local ok, err = pcall(PlotService.applyUpgrade, plot, u.id, false)
+			if not ok then
+				warn(("[Plot] rebuild %s failed: %s"):format(u.id, tostring(err))) -- keep claiming; one bad builder must not strand the plot
+			end
 		end
 	end
 	PlotService.refreshPads(plot)
