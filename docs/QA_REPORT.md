@@ -17,4 +17,24 @@
 | All `src/` Luau files compile | PASS | `luau-compile` on every file, 0 errors |
 | Economy rules (`tests/run.sh`) | PASS 61/61 | Costs, prereqs, integer payouts, 66 → 82.5 → 99 $/s, Amp II replaces, completion only at 15, P15 alone incomplete, no soft-lock, P01 shows alone |
 | Simulated completion time | Info | 678 s of income (~11.3 min) buying cheapest available, excluding walking. Within the 8–12 min target, not a playtest |
-| In-Studio play tests | NOT RUN | Studio MCP not registered on the PC yet (B1) |
+| In-Studio play tests | See below | Run 2026-12-19 in local place `BrainrotLabTycoon_dev.rbxl` |
+
+## Phase 1 — Studio play tests (2026-12-19, local place `BrainrotLabTycoon_dev.rbxl`, no credits)
+Studio scripts are byte-identical to `src/` (18 files, length + djb2 hash vs git HEAD). Walking simulated by pivoting the client character onto pads; state read from `StateChanged` / `Feedback` on the client.
+
+| Test | Result | Observed |
+|---|---|---|
+| T1 boot, new player | PASS | "[Bootstrap] ... server ready", no script errors. Cash 0 / pending 0; still 0 / 0 after waiting before claim |
+| T2 claim Plot1 | PASS | Owner set; sign "<DisplayName>'s Research Lab"; visible pads: CashPad, Pad_P01 only |
+| T3 P01 | PASS | One D1 model; P01 purchased; 4 cycles in 10.02 s (client clock from purchase toast) → pending 16 = 4 × 4. Re-entering the P01 spot: no feedback, no change |
+| T4 P02 with cash 0 | PASS | Not purchased; cash 0 → 0; pending not reduced; feedback `insufficient` needed=30 cost=30, toast "Need $30 more" |
+| T5 collect | PASS | Pending 84 → collected 84 → cash 84, pending 0. Immediate re-entry: `noCash`, cash 84 → 84 |
+| T6 P02 | PASS | Cash 84 → 54 (−30); one D2 model; 6 rapid off/on re-entries: 1 purchase event, cash stays 54. Income 60 in 10.2 s = 12 per 2 s (D1/D2 phases offset, sometimes two events 4 + 8) |
+| T7 respawn | PASS | Respawn after 3.4 s at (0, 3.1, 36) = plot entrance; still owner; 60 in 10 s = 12 per 2 s, no duplicate schedule |
+| T8 restart | Info | New play session: cash 0, pending 0, nothing purchased (in-memory profiles, expected in Phase 1) |
+
+Screenshots: `docs/screenshots/phase1/S1_unclaimed.jpg`, `S2_after_P01.jpg`, `S3_after_P02.jpg`.
+
+Known issues
+- Claiming fires a spurious "No cash ready": the cash pad (shown on claim) overlaps the claim pad (D4), so the next pad scan counts it as entered and calls collect with 0 pending. Its toast replaces "Lab claimed!". Proposed fix: on a successful claim, treat pads the player already stands in as occupied.
+- Capsules render near-grey (Glass + 0.2 transparency washes out the species colour).
