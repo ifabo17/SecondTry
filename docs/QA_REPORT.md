@@ -91,3 +91,32 @@ Known issues (minor, no fix applied)
 ### Phase 2 review notes (lead)
 - Longest wait in the run: 194 s saving for P08 ($16,000) at $82.5/s, after P15. Candidate for a price tweak if the CEO wants (balance only).
 - Overhead lamps and Mk. II neon trim read too bright in the overview; Phase 3 art pass will tone lighting down.
+
+## Phase 3 — art vertical slice, Studio play-test (2026-12-19, commits 04903fb + animator fix, local place, no credits)
+All 24 scripts in `BrainrotLabTycoon_dev.rbxl` match `src/` (length + djb2, LF-normalised), incl. new `ServerStorage.Templates.Art` (Parts, Creatures, LabKit, Environment) and `StarterPlayerScripts.CreatureAnimator`. Eight existing scripts were stale (incl. the D12 renames) and were updated; five are new. Place saved, Studio left in Edit. Cash injected through the play-session-only `QA_TestHook` (never in Edit/src). No generation, import or publish calls.
+
+| Test | Result | Observed |
+|---|---|---|
+| V1 console | PASS | Two runs: only `[PlayerData] … mock store` and `[Bootstrap] … ready`. One Studio-plugin line about the camera type that my capture tool reset (not a game script) |
+| V2 walk onto plot | PASS | `Humanoid:MoveTo` from spawn (0, 3.3, 52) to the claim pad, no teleport: reached in 2.6 s, Y 3.3 → 4.2 over the entrance ramp, `MoveToFinished` true, only `claimed` feedback |
+| V3 regression | PASS | P01: +4 at 2.08 / 4.01 / 6.08 / 8.05 / 10.03 s. Collect: pending 20 → `collected` 20 → cash 20, pending 0. P02 at $20 refused (`insufficient`). At $48: 48 → 18 (−30). Capsules (shell + core, Tostolino colours #E9B66C / #FFD35B) machine → belt → collector; 17 belt slats; collector core pulse 0.25 → 0.05 → 0.25; build-in slide on D2 (pivot Y −0.5 → 1.67 overshoot → 1.50) |
+| V4 all 15 visuals | PASS after fix | Order P09,P10,P11,P03,P12,P04,P13,P05,P14,P06,P07,P15,P08: every delta = −cost, `complete` once, 15 models present, Amplifier level 2 |
+| V4 creatures | PASS after fix | On pedestals (feet at pedestal top 2.60), look vector (−1, 0, 0) = facing the aisle, bounding boxes inside the glass with ≥ 1.6 stud margin. Idle motion over 5 s: antenna 22.7° wiggle, toast slice up 0.70, bread bounce 0.17; tail swish 41.3°, lids blink 0.34, body bounce 0.34; fin flap 12.5°, tail 26°, body rock 3.3°, frost emitter present. 8.8 s video recorded (local file, not in git) |
+| V4 specimen cards | PASS | Name + line readable at gameplay distance and close up (screenshots 3, 4a–c) |
+| V4 pads / entrance / collector | PASS | No purchased/static part overlaps any of the 15 pad spots (4×4, 6.4 high), the cash pad, the claim pad or the entrance corridor (x −5..5, z 30..36) |
+| V4 camera | PASS | Third-person camera stays at 12.5 studs at the back wall windows, solid back wall, side wall and behind a chamber (walls are 4 high, camera passes over; glass doesn't pop it) |
+| V5 part count | Info | 501 BaseParts under `ActivePlots.Plot1` when complete (75 collidable) |
+| V5 capsule cap | PASS | Max 9 capsule cores in `LocalVisuals` over 10 s at full production (cap 24) |
+
+Bug fixed (1 attempt): `CreatureAnimator` built its tag list with `table.insert(e.anim, nil)`, which is a no-op in Luau, so animation tags shifted onto the wrong parts (Tostolino's face plate and a toe rotated 14° with the arm pop; `bug_before_fix_tostolino.jpg`). Now indexed by part number; re-test shows no untagged part rotating.
+
+Screenshots `docs/screenshots/phase3/`: `1_entrance_thirdperson.jpg`, `2_overview_complete.jpg`, `3_chambers_lineup.jpg`, `4a_tostolino_closeup.jpg`, `4b_angurino_closeup.jpg`, `4c_squalino_closeup.jpg`, `5_machines_mk1_vs_mk2.jpg`, `6_amplifier_l2_capsules.jpg`, `7_hud_closeup.jpg`.
+
+NOT RUN: real-device mobile FPS and readability (Studio desktop only); second player viewing another owner's creatures (animator is distance-gated at 90 studs).
+
+Visual tuning ideas (not changed)
+- The owner sign at the entrance hides the collector and belt end from the entrance camera; could move it beside the arch or lower it.
+- Toastobot capsule shell (#E9B66C glass) almost disappears on the dark belt; only the yellow core reads. A slightly more opaque shell would help.
+- The glass door seams read as two dark bars right in front of each creature at close range; thinner or off-centre seams.
+- Specimen card text is small in the 3-chamber lineup; a slightly larger card or a short billboard above the cap.
+- "Laboratory Complete!" board near the desk is cut off at the right edge from the lineup camera; fine in normal play.

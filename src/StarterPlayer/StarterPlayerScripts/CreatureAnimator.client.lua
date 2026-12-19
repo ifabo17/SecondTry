@@ -41,7 +41,7 @@ local function register(model: Model)
 		if d:IsA("BasePart") and d ~= model.PrimaryPart then
 			table.insert(e.parts, d)
 			table.insert(e.rel, rootCF:ToObjectSpace(d.CFrame))
-			table.insert(e.anim, d:GetAttribute("Anim") :: string?)
+			e.anim[#e.parts] = d:GetAttribute("Anim") :: string? -- indexed: table.insert(t, nil) is a no-op and would shift tags
 		end
 	end
 	entries[model] = e
