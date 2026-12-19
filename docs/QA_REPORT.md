@@ -10,3 +10,11 @@
 | Roblox Studio MCP reachable | NOT RUN | No Studio MCP tools in the cloud session; device reports no local MCP servers to this session |
 | Private dev place identified | NOT RUN | Depends on Studio MCP |
 | Subagent model settings | PASS | `sonnet`, `haiku`, `opus` aliases supported; set in `.claude/agents/*.md` frontmatter |
+
+## Phase 1 — offline checks (2026-12-19, no Studio)
+| Check | Result | Evidence |
+|---|---|---|
+| All `src/` Luau files compile | PASS | `luau-compile` on every file, 0 errors |
+| Economy rules (`tests/run.sh`) | PASS 61/61 | Costs, prereqs, integer payouts, 66 → 82.5 → 99 $/s, Amp II replaces, completion only at 15, P15 alone incomplete, no soft-lock, P01 shows alone |
+| Simulated completion time | Info | 678 s of income (~11.3 min) buying cheapest available, excluding walking. Within the 8–12 min target, not a playtest |
+| In-Studio play tests | NOT RUN | Studio MCP not registered on the PC yet (B1) |

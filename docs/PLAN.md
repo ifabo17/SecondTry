@@ -12,7 +12,7 @@ Status: **Phase 1 in progress (approved 2026-12-19).** Studio sync waits on B1.
 | Confirm private dev place | NOT RUN — needs B1 |
 
 ### Blockers
-- **B1 Roblox Studio MCP.** Studio runs on the CEO's Windows PC. This cloud session sees no local MCP servers on that PC. Fix: CEO opens Roblox Studio with the private dev place and the Studio MCP plugin enabled, then approves a Remote Control session in a local project folder where Claude Code has the Roblox Studio MCP configured. The lead then runs read-only checks (list services, read place name/ID) before any edit.
+- **B1 Roblox Studio MCP.** Remote Control works on the PC (folder `Downloads\BrainrotLabTycoon`), Studio is running and its MCP is installed at `%LOCALAPPDATA%\Roblox\mcp.bat`, but it is not registered in Claude Code. Waiting on CEO OK to run `claude mcp add --scope user Roblox_Studio -- "...\mcp.bat"`.
 
 ## Phase 1 — Gray-box, ONE plot (approved 2026-12-19)
 Goal: claim → P01 free → 2 s production → collect → buy P02 ($30), placeholder geometry.
