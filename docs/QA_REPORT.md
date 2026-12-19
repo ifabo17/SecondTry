@@ -60,3 +60,30 @@ NOT RUN in Phase 1 (single-player Studio test): second player claiming the same 
 Known issues
 - A player who stops exactly on the edge where the claim pad and the cash pad overlap may see one "No cash ready" toast right after claiming. Cosmetic, no money effect.
 - Gray-box art only (expected until Phase 3). Capsules render only for the plot owner (D7).
+
+## Phase 2 — Studio play-test (2026-12-19, commit a5f3447, local place, no credits)
+All 19 scripts in `BrainrotLabTycoon_dev.rbxl` match `src/` (length + djb2, LF-normalised), incl. new `ServerStorage.Templates.BuildingKit`; place saved. Walking simulated by pivoting the client character onto pads (stepping off to a neutral spot between pads); state read from `StateChanged`/`Feedback` on the client. Server state read/injected through a temporary play-session-only Script (`QA_TestHook`, never in Edit/src), because `execute_luau` requires give a separate, uninitialised module copy.
+
+| Test | Result | Observed |
+|---|---|---|
+| P1 boot | PASS | `[PlayerData] using isolated in-memory mock store`, `[Bootstrap] … ready`, no errors |
+| P2 full timed run (no injected cash) | PASS | 15/15 in 684 s (sign: "Completed in 11:24"); every delta = −cost; every expected model present; visible pads = available list at every step (0 mismatches, max 4 visible); `complete` once; owner sign "… Research Lab  15/15" |
+| P2 income | PASS | After P06+P07: 825 in 10.21 s = 5 × 165. After P08: 990 in 10.21 s = 5 × 198 ($99/s). 132 measured in P3 (cheapest-first order buys P07 before P06) |
+| P3 P15 early | PASS | With P01–P06, $90,670: no P15 pad; server tryPurchase at its spot → false, cash unchanged |
+| P3 P08 without P07 | PASS | No P08 pad; tryPurchase → false, cash 90,670 unchanged. Income P01–P06 without P07: 1320 in 20.02 s = 10 × 132 |
+| P3 insufficient | PASS | Cash 10: step on P07 → `insufficient` (needed 340); tryPurchase same frame → cash 10→10, pending 182→182 |
+| P3 decor-first order | PASS | P01,P09,P02,P10,P11,P03,P12,P04,P13,P05,P14,P06,P15,P07,P08 (injected $100,000): each delta = −cost, no soft-lock, `complete` once |
+| P4 persistence round-trip | PASS | release+unload, 5 s wait, load: cash 90 / pending 4359 / 15 purchases identical (pending did not grow); reclaim rebuilt 15 models (Amplifier L2, CompletionSign), sign 15/15, only `claimed` feedback |
+| P5 failed load | PASS | 4 attempts warn, state `loadFailed`, objective "Couldn't load your lab. Please rejoin.", claim pad does nothing; cleared → reload: cash 90 / pending 5151 / 15 purchases (not reset) |
+| P6 failed save | PASS | Unload with save failure: 3 warnings, no crash (6.0 s); reload → previous saved data (cash 90, pending 5151) intact |
+| P7 cross-server session lock | NOT RUN | Needs a second server; the mock store is a module-local table with no safe way to plant a foreign lock without editing src. Manual: test in a published private place with two servers, or add a test-only lock injection flag |
+| P8 console | PASS | Only the expected injected-failure warnings |
+
+Purchase timeline (P2, seconds since claim / cash before → after): P01 2.5 0→0 · P09 14.6 20→0 · P02 30.6 32→2 · P10 44.6 78→8 · P03 68.8 152→2 · P11 87.0 206→6 · P07 117.1 366→16 · P12 140.6 370→20 · P04 182.9 650→0 · P13 217.1 910→10 · P05 290.9 2045→45 · P14 326.4 1715→215 · P06 461.0 6580→80 · P15 490.9 2485→85 · P08 684.8 16090→90.
+
+Screenshots `docs/screenshots/phase2/`: `mid_p05_thirdperson.jpg`, `mid_p05_overview.jpg` (injected cash, 10/15), `complete_overview.jpg`, `chambers_row.jpg`, `hud_complete.jpg`.
+
+Known issues (minor, no fix applied)
+- When a load fails mid-session (test-only path), the HUD keeps the last cash/pending/"Lab 15/15" numbers next to the failure objective. On a real join there are no previous numbers.
+- The completion time is shown whenever the lab was built from an empty purchase list in one session; injected cash in tests also gets a time ("0:39").
+- Phase 1 note still applies: claim-pad/cash-pad edge can give one "No cash ready" toast (seen once at 0.4 s, no money effect).
