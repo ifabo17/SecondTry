@@ -13,10 +13,10 @@ folder.Name = "LabSounds"
 folder.Parent = SoundService
 
 local cache: { [string]: Sound } = {}
-local function play(key: string)
+local function get(key: string): Sound?
 	local def = (Sounds :: any)[key]
-	if not def or def.id == "" then
-		return
+	if typeof(def) ~= "table" or def.id == "" then
+		return nil
 	end
 	local s = cache[key]
 	if not s then
@@ -27,9 +27,28 @@ local function play(key: string)
 		s.Parent = folder
 		cache[key] = s
 	end
-	s.TimePosition = 0
-	s:Play()
+	return s
 end
+
+local function play(key: string)
+	local s = get(key)
+	if s then
+		s.TimePosition = 0
+		s:Play()
+	end
+end
+
+-- Preload every sound so the first collect/purchase plays on time.
+task.spawn(function()
+	local list = {}
+	for key in Sounds :: any do
+		local s = get(key)
+		if s then
+			table.insert(list, s)
+		end
+	end
+	game:GetService("ContentProvider"):PreloadAsync(list)
+end)
 
 local lastCapsule = 0
 Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)

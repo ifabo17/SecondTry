@@ -316,7 +316,7 @@ function TowerKit.Posters(plot)
 		sg.Face = Enum.NormalId.Back -- +Z, facing into the hall
 		sg.PixelsPerStud = 40
 		sg.LightInfluence = 0
-		PlotBuilder.outlined(sg, Creature[species].name, Color3.new(1, 1, 1), UDim2.fromScale(0.05, 0.8), UDim2.fromScale(0.9, 0.17))
+		PlotBuilder.outlined(sg, Creature[species].name, Color3.new(1, 1, 1), UDim2.fromScale(0.05, 0.02), UDim2.fromScale(0.9, 0.17)) -- name across the top, clear of the shelf and model
 		sg.Parent = board
 		local mini = Creatures.build(species, at(plot.cframe, x, Y(2) + 5.2, -HZ + 2.2) * CFrame.Angles(0, math.pi, 0))
 		mini:SetAttribute("CreatureId", nil) -- display model, not animated
@@ -369,6 +369,17 @@ function TowerKit.Slab3(plot)
 	cylinder(plot, m, Layout.conveyorX, Y(2) + 3.2, b.to + 2, Layout.floorHeight - 1.5, 2.6, Color3.fromHex("#BFEFFF"), { Name = "Tube", Material = Enum.Material.Glass, Transparency = 0.55 })
 end
 
+-- Rug and swivel chair for the Director's Desk (built with the Executive Walls so the office reads as a room).
+local function office(plot, m: Instance)
+	local d = Layout.directorDesk
+	local y = Y(3)
+	box(plot, m, d.X - 7, d.Y - 6, d.X + 7, d.Y + 5, y, 0.06, nil, { Color = Color3.fromHex("#7A2E3A"), CanQuery = false })
+	box(plot, m, d.X - 6.4, d.Y - 5.4, d.X + 6.4, d.Y + 4.4, y + 0.02, 0.06, nil, { Color = Color3.fromHex("#B8434F"), CanQuery = false })
+	cylinder(plot, m, d.X, y, d.Y - 3.2, 1.6, 0.4, INK)
+	box(plot, m, d.X - 1.2, d.Y - 4.4, d.X + 1.2, d.Y - 2.2, y + 1.6, 0.5, nil, solid({ Color = INK }))
+	box(plot, m, d.X - 1.2, d.Y - 4.6, d.X + 1.2, d.Y - 4.2, y + 2.1, 2.6, nil, solid({ Color = INK }))
+end
+
 function TowerKit.ExecWalls(plot)
 	local m = model(plot, "ExecWalls")
 	walls(plot, m, 3, { { -HX + 0.5, -HZ + 0.5, 24, -HZ + 0.5 }, { -HX + 0.5, -HZ + 0.5, -HX + 0.5, HZ - 0.5 }, { -HX + 0.5, HZ - 0.5, -12, HZ - 0.5 } }, 4, Color3.fromHex("#E9DCC8"))
@@ -390,17 +401,6 @@ function TowerKit.RoofFrame(plot)
 	box(plot, m, -12, HZ - 0.6, HX - 1, HZ - 0.6, y0 + 4, y1 - y0 - 4, 0.3, solid(table.clone(GLASS)))
 	box(plot, m, -HX, HZ - 0.8, HX, HZ - 0.8, y1 - 0.8, 0.8, 1.4, { Color = Theme.navy })
 	box(plot, m, -HX + 0.5, -HZ + 1, -HX + 0.5, HZ - 1, y0 + 4.4, y1 - y0 - 4.4, 0.3, solid(table.clone(GLASS)))
-end
-
--- Rug and swivel chair for the Director's Desk (built with the Executive Walls so the office reads as a room).
-local function office(plot, m: Instance)
-	local d = Layout.directorDesk
-	local y = Y(3)
-	box(plot, m, d.X - 7, d.Y - 6, d.X + 7, d.Y + 5, y, 0.06, nil, { Color = Color3.fromHex("#7A2E3A"), CanQuery = false })
-	box(plot, m, d.X - 6.4, d.Y - 5.4, d.X + 6.4, d.Y + 4.4, y + 0.02, 0.06, nil, { Color = Color3.fromHex("#B8434F"), CanQuery = false })
-	cylinder(plot, m, d.X, y, d.Y - 3.2, 1.6, 0.4, INK)
-	box(plot, m, d.X - 1.2, d.Y - 4.4, d.X + 1.2, d.Y - 2.2, y + 1.6, 0.5, nil, solid({ Color = INK }))
-	box(plot, m, d.X - 1.2, d.Y - 4.6, d.X + 1.2, d.Y - 4.2, y + 2.1, 2.6, nil, solid({ Color = INK }))
 end
 
 function TowerKit.Bookshelves(plot)

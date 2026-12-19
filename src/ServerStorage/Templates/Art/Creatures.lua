@@ -190,7 +190,10 @@ function Creatures.bulbowl(cf: CFrame): Model
 	end
 	tag(Parts.ball(m, "Bulb", at(0, 3.0, 0), 1.6, "#FFF6C8", { Material = Enum.Material.SmoothPlastic, Transparency = 0 }), "bulb") -- must be opaque: any transparency vanishes behind chamber Glass
 	tag(Parts.ball(m, "BulbShine", at(-0.35, 3.4, -0.55), 0.35, "#FFFFFF", { Material = Enum.Material.Neon }), "bulb")
-	tag(Parts.cylinder(m, "Filament", at(0, 2.95, 0), 0.7, 0.12, "#FFD35B", "X", { Material = Enum.Material.Neon }), "bulb")
+	tag(Parts.cylinder(m, "Filament", at(0, 3.0, -0.78), 0.6, 0.12, "#FFB020", "X", { Material = Enum.Material.Neon }), "bulb") -- on the bulb's front so it shows on the opaque bulb
+	for _, dx in { -0.2, 0.2 } do
+		tag(Parts.cylinder(m, "FilamentLeg", at(dx, 2.75, -0.74), 0.4, 0.07, "#FFB020", "Y", { Material = Enum.Material.Neon }), "bulb")
+	end
 	eye(m, at(-0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
 	eye(m, at(0.36, 3.05, -0.66), 0.5, "#FFFDF5", "#273C56")
 	Parts.wedge(m, "Beak", at(0, 2.7, -0.8) * CFrame.Angles(math.rad(180), 0, 0), Vector3.new(0.25, 0.3, 0.3), "#FF8A3D")
