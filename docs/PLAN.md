@@ -1,6 +1,6 @@
 # Plan
 
-Status: **Phase 2 delivered 2026-12-19 — awaiting CEO approval for Phase 3 (art).**
+Status: **Phase 3 in progress (approved 2026-12-19): concept approval set.**
 
 ## Phase 0 — Setup and planning (spec §11)
 | Task | State |
