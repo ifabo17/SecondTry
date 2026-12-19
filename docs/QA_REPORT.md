@@ -38,3 +38,16 @@ Screenshots: `docs/screenshots/phase1/S1_unclaimed.jpg`, `S2_after_P01.jpg`, `S3
 Known issues
 - Claiming fires a spurious "No cash ready": the cash pad (shown on claim) overlaps the claim pad (D4), so the next pad scan counts it as entered and calls collect with 0 pending. Its toast replaces "Lab claimed!". Proposed fix: on a successful claim, treat pads the player already stands in as occupied.
 - Capsules render near-grey (Glass + 0.2 transparency washes out the species colour).
+
+## Phase 1 — fix verification (2026-12-19, commit 41b1108, local place, no credits)
+Studio copies of PlotService, VisualProductionController, TutorialController match `src/` (length + hash, LF-normalised); place saved.
+
+| Test | Result | Observed |
+|---|---|---|
+| Claim feedback | PASS | Only `claimed` event (no `noCash`) over 3 s on the pad; toast "Lab claimed!", cash 0 / pending 0 |
+| T3 P01 | PASS | 4 cycles in 10.01 s → pending 16 = 4 × 4; one D1 model |
+| T5 collect | PASS | Pending 40 → `collected` 40 → cash 40, pending 0; re-entry 0.8 s later: `noCash`, cash 40 → 40 |
+| T6 P02 | PASS | Cash 40 → 10 (−30); one D2 model; 6 rapid re-entries: 1 purchase event, cash stays 10 |
+| Capsule colour | PASS | Capsules SmoothPlastic, opaque, Toastobot colour (screenshot S4) |
+
+Screenshot: `docs/screenshots/phase1/S4_after_fixes.jpg` (objective shows "Collect your cash" with pending > 0). Both earlier known issues resolved.
