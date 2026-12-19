@@ -187,6 +187,8 @@ function PlotBuilder.reset(plot)
 		pad.Parent = nil
 	end
 	plot.cashPad.Parent = nil
+	plot.cashLabel.Text = "COLLECT CASH"
+	plot.cashPad.Transparency = 0.5
 	plot.claimPad.Parent = plot.padFolder
 	plot.signLabel.Text = "Available Lab"
 	PlotBuilder.setConveyorActive(plot, false)

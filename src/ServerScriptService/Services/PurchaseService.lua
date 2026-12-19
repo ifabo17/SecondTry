@@ -47,7 +47,8 @@ function PurchaseService.tryPurchase(player: Player, plot: any, upgradeId: strin
 	-- 5. server-observed distance
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root or horizontalDistance(root.Position, pad.Position) > Config.PAD_VALIDATION_RADIUS then
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid or humanoid.Health <= 0 or horizontalDistance(root.Position, pad.Position) > Config.PAD_VALIDATION_RADIUS then
 		return false
 	end
 	-- 7. duplicate / race guard (checked before money so spam never reaches the wallet)
@@ -73,8 +74,14 @@ function PurchaseService.tryPurchase(player: Player, plot: any, upgradeId: strin
 	inFlight[player] = nil
 
 	-- Apply effects after the state is committed.
-	S.Plot.applyUpgrade(plot, upgradeId, true)
-	S.Plot.refreshPads(plot)
+	-- A visual failure must not leave a paid upgrade unscheduled; visuals rebuild on next claim.
+	local applied, err = pcall(function()
+		S.Plot.applyUpgrade(plot, upgradeId, true)
+		S.Plot.refreshPads(plot)
+	end)
+	if not applied then
+		warn(("[Purchase] apply %s failed: %s"):format(upgradeId, tostring(err)))
+	end
 	S.Production.refresh(player)
 	S.State.feedback(player, { kind = "purchased", upgradeId = upgradeId, name = def.name })
 	if Rules.isComplete(profile.purchases) then

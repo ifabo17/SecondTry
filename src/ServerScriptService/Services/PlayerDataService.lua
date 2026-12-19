@@ -4,6 +4,7 @@
 
 local Players = game:GetService("Players")
 local Upgrades = require(game:GetService("ReplicatedStorage").Shared.UpgradeDefinitions)
+local Config = require(game:GetService("ReplicatedStorage").Shared.GameConfig)
 
 export type Profile = {
 	schemaVersion: number,
@@ -25,8 +26,11 @@ end
 -- Drop unknown IDs and bad numbers instead of trusting stored data.
 local function sanitize(p: Profile): Profile
 	local clean = default()
-	clean.cash = if typeof(p.cash) == "number" and p.cash >= 0 then math.floor(p.cash) else 0
-	clean.pendingCash = if typeof(p.pendingCash) == "number" and p.pendingCash >= 0 then math.floor(p.pendingCash) else 0
+	local function amount(v: any): number
+		return if typeof(v) == "number" and v >= 0 and v == v then math.min(math.floor(v), Config.MAX_BALANCE) else 0
+	end
+	clean.cash = amount(p.cash)
+	clean.pendingCash = amount(p.pendingCash)
 	clean.tutorialComplete = p.tutorialComplete == true
 	for id, v in p.purchases or {} do
 		if v == true and Upgrades.byId[id] then

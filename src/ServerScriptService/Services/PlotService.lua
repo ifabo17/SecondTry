@@ -135,6 +135,10 @@ local function scan()
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health <= 0 then
+			root = nil
+		end
 		local occ = occupancy[player] or {}
 		occupancy[player] = occ
 		local now: { [BasePart]: boolean } = {}
@@ -242,9 +246,12 @@ function PlotService.init(services, _remotes)
 		onPlayer(p)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		PlotService.release(player)
+		local ok, err = pcall(PlotService.release, player)
+		if not ok then
+			warn("[Plot] release failed: " .. tostring(err))
+		end
 		occupancy[player] = nil
-		S.PlayerData.unload(player)
+		S.PlayerData.unload(player) -- always keep balances, even if release failed
 	end)
 
 	task.spawn(function()
