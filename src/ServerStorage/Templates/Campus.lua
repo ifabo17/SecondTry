@@ -137,12 +137,18 @@ function Campus.build(): Folder
 		planter(f, Vector3.new(x, 0, 9), 7, 3)
 	end
 	-- forecourt from each plot's ramp to the promenade, plus trees between plots
+	local planted: { [string]: boolean } = {} -- neighbouring plots share the tree between them
 	for _, a in L.anchors do
 		local from, to = L.forecourtFrom, L.forecourtTo
 		local mid = a * CFrame.new(0, -0.55, (from + to) / 2)
 		part(f, "Forecourt", Vector3.new(14, 0.2, to - from), mid, Color3.fromHex("#C9CED8"), Enum.Material.Pavement)
 		for _, sx in { -1, 1 } do
-			tree(f, (a * CFrame.new(sx * 43, -1.1, 34)).Position, 7)
+			local tp = (a * CFrame.new(sx * 43, -1.1, 34)).Position
+			local key = ("%d,%d"):format(math.round(tp.X), math.round(tp.Z))
+			if not planted[key] then
+				planted[key] = true
+				tree(f, tp, 7)
+			end
 		end
 	end
 	-- trees along the promenade ends
