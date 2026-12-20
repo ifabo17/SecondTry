@@ -176,3 +176,11 @@ Synced by checksum (length + djb2, LF): LabKit, SoundController, Campus, TowerKi
 | Hand cursor over tank | NOT RUN visually (OS cursor not in captures); Mouse.Target was the Glass with the ClickDetector in range, default CursorIcon |
 | Trees/bushes screenshots | PASS: `screenshots/phase4b/trees.jpg`, `bushes.jpg` |
 Campus parts 88 → 262. Known issue: forecourt trees at x=±43 are built twice (neighbouring plots share the spot), 4 duplicate trees.
+
+## Phase 4b: trees v2 (2026-12-20, local dev place)
+Synced by checksum: the local `BrainrotLabTycoon_dev.rbxl` was behind 4b, so CreatureDefinitions, SoundConfig, LabKit, Campus, TowerKit, SoundController were updated; all 30 scripts match `src/`.
+| Check | Result |
+|---|---|
+| Console errors in Play | PASS (none) |
+| Broadleaf limbs fork up into the crown, no side stubs | PASS: `screenshots/phase4b/trees_v2_close.jpg` |
+| Pines read as round stacked tiers with a ball tip | PASS: `screenshots/phase4b/trees_v2.jpg` |
