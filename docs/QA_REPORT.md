@@ -184,3 +184,5 @@ Synced by checksum: the local `BrainrotLabTycoon_dev.rbxl` was behind 4b, so Cre
 | Console errors in Play | PASS (none) |
 | Broadleaf limbs fork up into the crown, no side stubs | PASS: `screenshots/phase4b/trees_v2_close.jpg` |
 | Pines read as round stacked tiers with a ball tip | PASS: `screenshots/phase4b/trees_v2.jpg` |
+
+Published 2026-12-20 (CEO approved in thread): online place 130878742388677 opened in Studio; only `ServerStorage.Templates.Campus` differed from `src/` and was updated (29 others already matched). Play test console clean, new trees visible. Saved to Roblox (version 6), then File > Publish: Studio confirmed "published to Roblox". Privacy untouched.
