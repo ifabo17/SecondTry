@@ -84,3 +84,25 @@ Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)
 		end
 	end
 end)
+
+-- Clicking a creature's tank plays its voice (local only, cosmetic).
+local function hookVoice(inst: Instance)
+	if inst:IsA("ClickDetector") and inst.Name == "CreatureVoice" then
+		inst.MouseClick:Connect(function(who)
+			if who ~= game:GetService("Players").LocalPlayer then
+				return
+			end
+			local target = inst:GetAttribute("SpeciesId") or ""
+			if get("voice_" .. target) then
+				play("voice_" .. target)
+			else
+				local species = (Creatures :: any)[target]
+				play("chirp", species and species.chirpPitch or 1)
+			end
+		end)
+	end
+end
+for _, d in workspace:GetDescendants() do
+	hookVoice(d)
+end
+workspace.DescendantAdded:Connect(hookVoice)

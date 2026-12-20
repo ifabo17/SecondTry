@@ -30,3 +30,4 @@
 
 ## 0.4.1 (2026-12-19)
 - Per-creature unlock chirp pitch; specimen cards show the creature name only (catchphrases removed).
+- Click a creature tank to hear its voice.

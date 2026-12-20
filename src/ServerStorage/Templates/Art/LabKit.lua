@@ -89,6 +89,12 @@ function LabKit.chamber(cf: CFrame, speciesId: string): Model
 		Material = Enum.Material.Glass, Transparency = 0.72, CastShadow = false,
 	})
 	solid(glass)
+	-- click the tank to hear the creature (sound is played client-side by SoundController)
+	local click = Instance.new("ClickDetector")
+	click.Name = "CreatureVoice"
+	click.MaxActivationDistance = 32
+	click:SetAttribute("SpeciesId", speciesId)
+	click.Parent = glass
 	Parts.roundedBox(m, "Rim", at(0, 8.8, 0), Vector3.new(7.8, 0.35, 7.8), 1, Theme.cyan, { Material = Enum.Material.Neon })
 	Parts.roundedBox(m, "Cap", at(0, 9.2, 0), Vector3.new(7.8, 0.45, 7.8), 1, NAVY)
 	for _, dz in { -1.1, 1.1 } do
