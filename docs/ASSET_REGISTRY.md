@@ -12,3 +12,9 @@ ForgeGUI generations so far: 4 images (cost per image not shown by the API; `bil
 Files: `docs/concepts/`. None imported into Studio or published to Roblox.
 | 5 | 2026-12-19 | ForgeGUI generation_image (thumbnail), job 24855e36-70a9-4f62-b3e2-1b3fc946125d | Phase 3c creature lineup: watermelon-turtle Angurino, Lampadino Gufetto, Ventolino Pinguino, Bradipiano Lentissimo (concept reference only, not imported) | CEO approved 2026-12-19 | cost not observable |
 | 6–11 | 2026-12-19 | ForgeGUI generation_sound_effect, published to Roblox (user creator) | collect 106385649067809, purchase 78603066806331, capsule 97027975456039, denied 131171395835759, complete 116435902879483, chirp 72500929570298 (moderation pending at upload) | CEO approved 2026-12-19 | cost not observable |
+| 91163472548380 | voice_toastobot | ForgeGUI SFX | toastobot unlock voice | CEO 2026-12-20 | 1 sound |
+| 112827752599725 | voice_melongator | ForgeGUI SFX | melongator unlock voice | CEO 2026-12-20 | 1 sound |
+| 95518101197540 | voice_fridgeshark | ForgeGUI SFX | fridgeshark unlock voice | CEO 2026-12-20 | 1 sound |
+| 71737153728833 | voice_bulbowl | ForgeGUI SFX | bulbowl unlock voice | CEO 2026-12-20 | 1 sound |
+| 80575108555539 | voice_fanguin | ForgeGUI SFX | fanguin unlock voice | CEO 2026-12-20 | 1 sound |
+| 122274033101823 | voice_slothpiano | ForgeGUI SFX | slothpiano unlock voice | CEO 2026-12-20 | 1 sound |

@@ -18,4 +18,4 @@
 | D14 | 2026-12-19 | Saves move to schema 2. Alpha IDs map to tower IDs (P11 → T06+T11, P15 → T19 Reception Desk); T28 and T19 are kept even if a migrated save lacks their new prerequisites. | §10 | Pending |
 | D15 | 2026-12-19 | One amplifier gate on the ground belt upgrades through all three tiers (the T28/T48 buttons sit upstairs). Upper floors have their own belts; capsules drop down glass tubes to the ground-floor collector (floor 2 tube is the T26 button). | §8 | Pending |
 | D16 | 2026-12-19 | Entrance sign moved in front of the plot edge (z +37) as an arch over the path, so it clears the floor 2 slab and balcony. Purchases also require being on the pad's storey (±8 studs vertically). | §5, §4 | Pending |
-| D17 | 2026-12-19 | Each species plays the shared chirp at its own pitch on unlock (no new assets), and the specimen-card catchphrases were removed; cards show the name only (CEO request). | §7, §9 | Approved |
+| D17 | 2026-12-19 | Each species plays its own ForgeGUI unlock voice (falls back to the shared chirp at its pitch), and the specimen-card catchphrases were removed; cards show the name only (CEO request). | §7, §9 | Approved |
