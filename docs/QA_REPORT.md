@@ -163,3 +163,16 @@ Known issues: statue reads warm yellow-gold rather than shiny metal (2 fix loops
 
 Manual multiplayer steps: Studio Test tab, Clients and Servers, 2 Players, Start. A claims a plot and steps on a second claim pad (no second claim). B claims another plot and walks onto A's buy pads and cash pad (nothing happens, A's balance unchanged). A and B walk into each other (they pass through).
 Known issues: skyline blocks look pale/translucent up close; dark backs of entrance signs visible in aerial views.
+
+## Phase 4b: tank-click voices + fuller trees (2026-12-20)
+Synced by checksum (length + djb2, LF): LabKit, SoundController, Campus, TowerKit updated; all 30 scripts match `src/`. Cash from a play-only temp script (removed; Studio mock store).
+| Check | Result |
+|---|---|
+| Console errors in Play | PASS (none) |
+| Buy to T05 and T10 | PASS |
+| Each chamber Glass has ClickDetector `CreatureVoice` + SpeciesId | PASS (toastobot, melongator) |
+| Real mouse click on Tostolino tank plays `voice_toastobot` | PASS (Played fired, IsPlaying true) |
+| Real mouse click on Angurino tank plays `voice_melongator` | PASS |
+| Hand cursor over tank | NOT RUN visually (OS cursor not in captures); Mouse.Target was the Glass with the ClickDetector in range, default CursorIcon |
+| Trees/bushes screenshots | PASS: `screenshots/phase4b/trees.jpg`, `bushes.jpg` |
+Campus parts 88 → 262. Known issue: forecourt trees at x=±43 are built twice (neighbouring plots share the spot), 4 duplicate trees.
