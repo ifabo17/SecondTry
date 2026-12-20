@@ -40,38 +40,51 @@ local function blob(parent: Instance, name: string, d: number, at: Vector3, colo
 	return b
 end
 
--- Broadleaf: tapered trunk with two branches and a lumpy crown of 6 overlapping leaf clusters.
+-- Broadleaf: tapered trunk, two limbs angled up into a full crown of overlapping leaf clusters.
 local function broadleaf(parent: Instance, pos: Vector3, h: number, r: Random)
 	local bark = Color3.fromHex("#7A4E33")
 	part(parent, "Roots", Vector3.new(2, 0.6, 2), CFrame.new(pos + Vector3.new(0, 0.3, 0)) * CFrame.Angles(0, r:NextNumber(0, 6.28), 0), bark, Enum.Material.Wood)
-	part(parent, "Trunk", Vector3.new(1.3, h * 0.55, 1.3), CFrame.new(pos + Vector3.new(0, h * 0.275, 0)), bark, Enum.Material.Wood)
-	part(parent, "Trunk", Vector3.new(0.9, h * 0.4, 0.9), CFrame.new(pos + Vector3.new(0, h * 0.7, 0)), bark, Enum.Material.Wood)
-	local top = pos + Vector3.new(0, h, 0)
+	part(parent, "Trunk", Vector3.new(1.3, h * 0.6, 1.3), CFrame.new(pos + Vector3.new(0, h * 0.3, 0)), bark, Enum.Material.Wood)
+	part(parent, "Trunk", Vector3.new(0.95, h * 0.45, 0.95), CFrame.new(pos + Vector3.new(0, h * 0.75, 0)), bark, Enum.Material.Wood)
+	local tilt = math.rad(35)
 	for i = 1, 2 do
-		local yaw = r:NextNumber(0, 6.28)
+		local yaw = r:NextNumber(0, 6.28) + i * math.pi
 		local dir = Vector3.new(math.cos(yaw), 0, math.sin(yaw))
-		part(parent, "Branch", Vector3.new(0.5, h * 0.35, 0.5),
-			CFrame.new(pos + Vector3.new(0, h * (0.55 + i * 0.1), 0) + dir * h * 0.12) * CFrame.Angles(0, -yaw, 0) * CFrame.Angles(0, 0, math.rad(50)),
-			bark, Enum.Material.Wood)
+		local len = h * 0.45
+		local base = pos + Vector3.new(0, h * 0.5, 0)
+		local centre = base + dir * math.sin(tilt) * len / 2 + Vector3.new(0, math.cos(tilt) * len / 2, 0)
+		-- local +X faces dir after the yaw; rolling about Z by -tilt leans the limb's top outwards
+		part(parent, "Branch", Vector3.new(0.55, len, 0.55), CFrame.new(centre) * CFrame.Angles(0, -yaw, 0) * CFrame.Angles(0, 0, -tilt), bark, Enum.Material.Wood)
 	end
-	blob(parent, "Crown", h * 0.75, top, leaf(r))
-	for _ = 1, 5 do
-		local yaw = r:NextNumber(0, 6.28)
-		local off = Vector3.new(math.cos(yaw) * h * 0.32, r:NextNumber(-0.15, 0.25) * h, math.sin(yaw) * h * 0.32)
-		blob(parent, "Crown", h * r:NextNumber(0.45, 0.6), top + off, leaf(r))
+	local top = pos + Vector3.new(0, h * 1.05, 0)
+	local base = leaf(r)
+	blob(parent, "Crown", h * 0.85, top, base)
+	-- lower ring (darker) hides the limb ends, upper ring rounds the silhouette
+	for i = 1, 5 do
+		local yaw = i * (2 * math.pi / 5) + r:NextNumber(-0.3, 0.3)
+		local off = Vector3.new(math.cos(yaw) * h * 0.42, -h * 0.12, math.sin(yaw) * h * 0.42)
+		blob(parent, "Crown", h * r:NextNumber(0.5, 0.62), top + off, base:Lerp(Color3.new(0, 0, 0), 0.12))
+	end
+	for i = 1, 3 do
+		local yaw = i * (2 * math.pi / 3) + r:NextNumber(-0.4, 0.4)
+		local off = Vector3.new(math.cos(yaw) * h * 0.22, h * 0.28, math.sin(yaw) * h * 0.22)
+		blob(parent, "Crown", h * r:NextNumber(0.45, 0.55), top + off, base:Lerp(Color3.new(1, 1, 0.6), 0.1))
 	end
 end
 
--- Pine: trunk plus four stacked, rotated square tiers that shrink upwards (low-poly look).
+-- Pine: trunk plus five round tiers that shrink upwards into a point (stylised conifer).
 local function pine(parent: Instance, pos: Vector3, h: number, r: Random)
-	part(parent, "Trunk", Vector3.new(1, h * 0.4, 1), CFrame.new(pos + Vector3.new(0, h * 0.2, 0)), Color3.fromHex("#6B4430"), Enum.Material.Wood)
+	part(parent, "Trunk", Vector3.new(0.9, h * 0.35, 0.9), CFrame.new(pos + Vector3.new(0, h * 0.175, 0)), Color3.fromHex("#6B4430"), Enum.Material.Wood)
 	local green = Color3.fromHex(r:NextNumber() < 0.5 and "#2F7D45" or "#3A8F4F")
-	for i = 0, 3 do
-		local w = h * (0.75 - i * 0.16)
-		part(parent, "Needles", Vector3.new(w, h * 0.22, w),
-			CFrame.new(pos + Vector3.new(0, h * (0.35 + i * 0.2), 0)) * CFrame.Angles(0, math.rad(i * 22 + r:NextNumber(0, 20)), 0),
+	for i = 0, 4 do
+		local w = h * (0.8 - i * 0.15)
+		local tier = part(parent, "Needles", Vector3.new(h * 0.2, w, w),
+			CFrame.new(pos + Vector3.new(0, h * (0.3 + i * 0.15), 0)) * CFrame.Angles(0, 0, math.rad(90)),
 			green:Lerp(Color3.new(1, 1, 1), i * 0.04), Enum.Material.Grass, false)
+		tier.Shape = Enum.PartType.Cylinder
 	end
+	local tip = part(parent, "Needles", Vector3.new(h * 0.12, h * 0.12, h * 0.12), CFrame.new(pos + Vector3.new(0, h * 1.05, 0)), green:Lerp(Color3.new(1, 1, 1), 0.2), Enum.Material.Grass, false)
+	tip.Shape = Enum.PartType.Ball
 end
 
 local function tree(parent: Instance, pos: Vector3, h: number)
