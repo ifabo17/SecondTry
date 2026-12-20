@@ -175,8 +175,12 @@ function TowerKit.Plants(plot)
 	local m = model(plot, "Plants")
 	for _, p in { { -36, 30 }, { -27, 30 }, { 29, 30 }, { 36, 30 }, { 30, -10 }, { 30, 2 } } do
 		cylinder(plot, m, p[1], 0, p[2], 1.6, 1.8, Theme.coral, { CanCollide = true })
-		ball(plot, m, p[1], 2.6, p[2], 2.6, Theme.green)
-		ball(plot, m, p[1] + 0.6, 3.6, p[2] - 0.3, 1.6, Color3.fromHex("#4FC46E"))
+		-- leafy cluster in mixed greens instead of one ball
+		local leafy = { Material = Enum.Material.Grass }
+		ball(plot, m, p[1], 2.6, p[2], 2.4, Color3.fromHex("#3E9E4A"), leafy)
+		ball(plot, m, p[1] + 0.7, 3.4, p[2] - 0.3, 1.6, Color3.fromHex("#5FC266"), leafy)
+		ball(plot, m, p[1] - 0.6, 3.2, p[2] + 0.4, 1.5, Color3.fromHex("#4FB45A"), leafy)
+		ball(plot, m, p[1] + 0.1, 4.1, p[2] + 0.1, 1.2, Color3.fromHex("#6BBF4E"), leafy)
 	end
 end
 
