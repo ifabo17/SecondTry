@@ -63,8 +63,14 @@ Remotes:WaitForChild("Feedback").OnClientEvent:Connect(function(f)
 		play("purchase")
 		local def = Upgrades.byId[f.upgradeId or ""]
 		if def and def.effect == "chamber" then
-			local species = (Creatures :: any)[def.target or ""]
-			task.delay(0.6, play, "chirp", species and species.chirpPitch or 1) -- the new creature says hello
+			-- the new creature says hello: its own voice, or the shared chirp at its pitch as a fallback
+			local target = def.target or ""
+			if get("voice_" .. target) then
+				task.delay(0.6, play, "voice_" .. target)
+			else
+				local species = (Creatures :: any)[target]
+				task.delay(0.6, play, "chirp", species and species.chirpPitch or 1)
+			end
 		end
 	elseif f.kind == "insufficient" then
 		play("denied")
